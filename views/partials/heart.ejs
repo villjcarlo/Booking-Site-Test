@@ -1,0 +1,10 @@
+<% const saved = savedKeys.has(itemType + ':' + itemId); %>
+<form method="post" action="/saved/toggle" class="heart-form">
+  <input type="hidden" name="item_type" value="<%= itemType %>">
+  <input type="hidden" name="item_id" value="<%= itemId %>">
+  <input type="hidden" name="next" value="<%= currentUrl %>">
+  <button type="submit" class="heart<%= saved ? ' saved' : '' %>" data-testid="save-<%= itemType %>-<%= itemId %>"
+          aria-pressed="<%= saved %>" aria-label="<%= saved ? 'Remove from saved' : 'Save' %>" title="<%= saved ? 'Remove from saved' : 'Save' %>">
+    <%= saved ? '♥' : '♡' %>
+  </button>
+</form>

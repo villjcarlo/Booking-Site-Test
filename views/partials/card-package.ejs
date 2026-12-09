@@ -1,0 +1,22 @@
+<% const pk = item; %>
+<article class="result-card" data-testid="package-card-<%= pk.id %>">
+  <%- include('thumb', { label: pk.destination, icon: '🧳' }) %>
+  <div class="result-body">
+    <h3 class="result-title"><a href="/package/<%= pk.id %>" data-testid="package-link-<%= pk.id %>"><%= pk.name %></a></h3>
+    <p class="muted">📍 <%= pk.destination %> · <%= pk.nights %> nights</p>
+    <p><%= pk.description %></p>
+    <p class="amenities"><% pk.includes.split(',').forEach(function (i) { %><span class="chip">✓ <%= i %></span><% }); %></p>
+  </div>
+  <div class="result-side">
+    <%- include('heart', { itemType: 'package', itemId: pk.id }) %>
+    <div class="price-block">
+      <% if (pk.original_price) { %>
+        <span class="badge badge-deal" data-testid="package-deal-<%= pk.id %>">Save <%= Math.round((1 - pk.price / pk.original_price) * 100) %>%</span>
+        <span class="old-price" data-testid="package-old-price-<%= pk.id %>"><%= money(pk.original_price) %></span>
+      <% } %>
+      <span class="price" data-testid="package-price-<%= pk.id %>"><%= money(pk.price) %></span>
+      <span class="muted small">per person</span>
+    </div>
+    <a href="/package/<%= pk.id %>" class="btn btn-primary" data-testid="package-view-<%= pk.id %>">View</a>
+  </div>
+</article>

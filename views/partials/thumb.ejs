@@ -1,0 +1,9 @@
+<%# A coloured picture box (we use colours instead of real photos). %>
+<%
+  let hash = 0;
+  for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) % 360;
+%>
+<div class="thumb<%= locals.big ? ' thumb-big' : '' %>" style="--hue: <%= hash %>" aria-hidden="true">
+  <span class="thumb-icon"><%= icon %></span>
+  <span class="thumb-label"><%= label %></span>
+</div>

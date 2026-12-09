@@ -1,0 +1,75 @@
+<%- include('partials/header') %>
+
+<section class="hero" data-testid="hero">
+  <h1 id="hero-title" data-testid="hero-title"><% if (user) { %>Where to next, <%= user.full_name.split(' ')[0] %>?<% } else { %>Where to next?<% } %></h1>
+  <p class="hero-sub">Find flights, hotels and activities, and save with travel packages and deals.</p>
+  <%- include('partials/search-form', { prefix: 'hero-search', compact: false, formType: 'hotels' }) %>
+</section>
+
+<section class="section" id="top-destinations" data-testid="top-destinations">
+  <div class="section-head"><h2>Top destinations</h2></div>
+  <div class="destination-grid">
+    <% destinations.forEach(function (d) { %>
+      <a class="destination-card" href="/hotels?q=<%= encodeURIComponent(d.city) %>" data-testid="destination-<%= d.city.toLowerCase().replace(/\s+/g, '-') %>">
+        <%- include('partials/thumb', { label: d.city, icon: '📍' }) %>
+        <div class="destination-info">
+          <h3><%= d.city %></h3>
+          <p class="muted small"><%= d.country %> · <%= d.tagline %></p>
+          <% if (d.from_price) { %><p class="small">Hotels from <strong><%= money(d.from_price) %></strong></p><% } %>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+</section>
+
+<section class="section" id="featured-packages" data-testid="featured-packages">
+  <div class="section-head"><h2>Featured packages and deals</h2><a href="/deals" data-testid="see-all-deals">See all deals →</a></div>
+  <div class="deal-strip" data-testid="deal-codes">
+    <% deals.forEach(function (d) { %>
+      <div class="deal-code" data-testid="deal-<%= d.code %>">
+        <strong><%= d.percent_off %>% off</strong>
+        <span class="small"><%= d.description %></span>
+        <code data-testid="deal-code-<%= d.code %>"><%= d.code %></code>
+      </div>
+    <% }); %>
+  </div>
+  <div class="tile-grid">
+    <% packages.forEach(function (pk) { %>
+      <article class="tile" data-testid="featured-package-<%= pk.id %>">
+        <%- include('partials/thumb', { label: pk.destination, icon: '🧳' }) %>
+        <div class="tile-body">
+          <div class="tile-top">
+            <h3><a href="/package/<%= pk.id %>"><%= pk.name %></a></h3>
+            <%- include('partials/heart', { itemType: 'package', itemId: pk.id }) %>
+          </div>
+          <p class="muted small"><%= pk.nights %> nights · <%= pk.includes.split(',').join(' · ') %></p>
+          <p>
+            <% if (pk.original_price) { %><span class="badge badge-deal">Save <%= Math.round((1 - pk.price / pk.original_price) * 100) %>%</span> <span class="old-price"><%= money(pk.original_price) %></span><% } %>
+            <span class="price" data-testid="featured-package-price-<%= pk.id %>"><%= money(pk.price) %></span>
+          </p>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>
+
+<section class="section" id="featured-hotels" data-testid="featured-hotels">
+  <div class="section-head"><h2>Featured hotels</h2><a href="/hotels" data-testid="see-all-hotels">See all hotels →</a></div>
+  <div class="tile-grid">
+    <% hotels.forEach(function (h) { %>
+      <article class="tile" data-testid="featured-hotel-<%= h.id %>">
+        <%- include('partials/thumb', { label: h.city, icon: '🏨' }) %>
+        <div class="tile-body">
+          <div class="tile-top">
+            <h3><a href="/hotel/<%= h.id %>"><%= h.name %></a></h3>
+            <%- include('partials/heart', { itemType: 'hotel', itemId: h.id }) %>
+          </div>
+          <p class="muted small"><%= h.city %> · <span class="stars"><%= '★'.repeat(h.stars) %></span> · <span class="score score-small"><%= h.rating.toFixed(1) %></span></p>
+          <p><span class="price" data-testid="featured-hotel-price-<%= h.id %>"><%= money(h.price_per_night) %></span> <span class="muted small">per night</span></p>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

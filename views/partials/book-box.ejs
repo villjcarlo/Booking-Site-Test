@@ -1,0 +1,13 @@
+<aside class="book-box" data-testid="book-box">
+  <%- include('heart', { itemType: type, itemId: item.id }) %>
+  <% if (locals.oldPrice) { %><span class="old-price" data-testid="detail-old-price"><%= money(oldPrice) %></span><% } %>
+  <p class="price price-large" data-testid="detail-price"><%= money(unitPrice) %></p>
+  <p class="muted small"><%= unitLabel %></p>
+  <% if (locals.totalLabel) { %><p class="total" data-testid="detail-total"><%= totalLabel %>: <strong><%= totalAmount %></strong></p><% } %>
+  <% if (locals.unavailable) { %>
+    <button class="btn btn-block" disabled data-testid="book-button">Sold out</button>
+  <% } else { %>
+    <a href="/book/<%= type %>/<%= item.id %>" class="btn btn-primary btn-block" id="book-button" data-testid="book-button">Book now</a>
+  <% } %>
+  <p class="muted small center">You won't be charged. This is a practice site.</p>
+</aside>

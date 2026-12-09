@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<% const h = item; %>
+<%- include('partials/detail-top', { backHref: hasDates ? '/search' + searchQueryStringFallback : '/hotels', backLabel: hasDates ? 'Back to results' : 'All hotels', thumbLabel: h.city, thumbIcon: '🏨' }) %>
+<div class="detail-layout" data-testid="hotel-detail">
+  <div class="detail-main">
+    <h1 id="page-title" data-testid="page-title"><%= h.name %></h1>
+    <p class="stars" data-testid="detail-stars"><%= '★'.repeat(h.stars) %><span class="stars-off"><%= '★'.repeat(5 - h.stars) %></span></p>
+    <p class="muted">📍 <%= h.address %>, <%= h.city %></p>
+    <p><span class="score" data-testid="detail-rating"><%= h.rating.toFixed(1) %></span> <strong><%= h.rating >= 9 ? 'Excellent' : h.rating >= 8 ? 'Very good' : 'Good' %></strong> <span class="muted">· <%= h.review_count.toLocaleString() %> reviews</span></p>
+    <h2>About this property</h2>
+    <p><%= h.description %></p>
+    <h2>Amenities</h2>
+    <ul class="check-list" data-testid="detail-amenities"><% h.amenities.split(',').forEach(function (a) { %><li><%= a %></li><% }); %></ul>
+    <p data-testid="detail-rooms"><%= h.rooms_left === 0 ? 'No rooms left for now.' : h.rooms_left + ' rooms left.' %></p>
+    <% if (related.length) { %>
+      <h2>Things to do in <%= h.city %></h2>
+      <ul class="link-list"><% related.forEach(function (a) { %><li><a href="/activity/<%= a.id %>"><%= a.name %></a> · <%= money(a.price) %></li><% }); %></ul>
+    <% } %>
+  </div>
+  <%- include('partials/book-box', {
+        unitPrice: h.price_per_night, unitLabel: 'per night',
+        totalLabel: hasDates ? nights + ' night' + (nights === 1 ? '' : 's') + ' (' + search.start + ' to ' + search.end + ')' : null, totalAmount: money(h.price_per_night * nights),
+        unavailable: h.rooms_left === 0 }) %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<% const f = item; const soldOut = f.seats_left < pax; %>
+<%- include('partials/detail-top', { backHref: hasDates ? '/search' + searchQueryStringFallback : '/flights', backLabel: hasDates ? 'Back to results' : 'All flights', thumbLabel: f.destination, thumbIcon: '✈' }) %>
+<div class="detail-layout" data-testid="flight-detail">
+  <div class="detail-main">
+    <h1 id="page-title" data-testid="page-title"><%= f.origin %> → <%= f.destination %></h1>
+    <p class="muted"><%= f.airline %> · Flight <%= f.flight_number %> · <%= f.cabin %></p>
+    <div class="flight-times flight-times-large">
+      <div><strong data-testid="detail-depart"><%= f.depart_time.slice(11) %></strong><span><%= f.origin %></span><span class="muted"><%= f.depart_time.slice(0, 10) %></span></div>
+      <div class="flight-line"><span><%= formatDuration(f.duration_minutes) %></span><span class="line"></span><span><%= f.stops === 0 ? 'Direct' : f.stops + ' stop' %></span></div>
+      <div><strong data-testid="detail-arrive"><%= f.arrive_time.slice(11) %></strong><span><%= f.destination %></span><span class="muted"><%= f.arrive_time.slice(0, 10) %></span></div>
+    </div>
+    <h2>What's included</h2>
+    <ul class="check-list">
+      <li>7 kg carry-on bag</li>
+      <li>Seat selection at check-in</li>
+      <li><%= f.stops ? 'Change planes once on the way' : 'Non-stop flight' %></li>
+    </ul>
+    <p data-testid="detail-seats"><%= f.seats_left === 0 ? 'This flight is sold out.' : f.seats_left + ' seats left at this price.' %></p>
+  </div>
+  <%- include('partials/book-box', {
+        unitPrice: f.price, unitLabel: 'per person',
+        totalLabel: pax > 1 ? 'Total for ' + pax + ' travellers' : null, totalAmount: money(f.price * pax),
+        unavailable: soldOut }) %>
+</div>
+<%- include('partials/footer') %>

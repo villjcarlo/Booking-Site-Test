@@ -1,0 +1,35 @@
+<% const f = item; const soldOut = f.seats_left < pax; %>
+<article class="result-card" data-testid="flight-card-<%= f.id %>">
+  <%- include('thumb', { label: f.destination, icon: '✈' }) %>
+  <div class="result-body">
+    <h3 class="result-title"><a href="/flight/<%= f.id %><%= detailQuery %>" data-testid="flight-link-<%= f.id %>"><%= f.origin %> → <%= f.destination %></a></h3>
+    <p class="muted"><%= f.airline %> · <%= f.flight_number %> · <%= f.cabin %></p>
+    <div class="flight-times">
+      <div><strong><%= f.depart_time.slice(11) %></strong><span class="muted"><%= f.depart_time.slice(0, 10) %></span></div>
+      <div class="flight-line">
+        <span><%= formatDuration(f.duration_minutes) %></span>
+        <span class="line"></span>
+        <span data-testid="flight-stops-<%= f.id %>"><%= f.stops === 0 ? 'Direct' : f.stops + ' stop' %></span>
+      </div>
+      <div><strong><%= f.arrive_time.slice(11) %></strong><span class="muted"><%= f.arrive_time.slice(0, 10) %></span></div>
+    </div>
+    <% if (soldOut) { %>
+      <span class="badge badge-danger" data-testid="flight-soldout-<%= f.id %>"><%= f.seats_left === 0 ? 'Sold out' : 'Not enough seats' %></span>
+    <% } else if (f.seats_left <= 5) { %>
+      <span class="badge badge-warn">Only <%= f.seats_left %> seats left</span>
+    <% } %>
+  </div>
+  <div class="result-side">
+    <%- include('heart', { itemType: 'flight', itemId: f.id }) %>
+    <div class="price-block">
+      <span class="price" data-testid="flight-price-<%= f.id %>"><%= money(f.price) %></span>
+      <span class="muted small">per person</span>
+      <% if (pax > 1) { %><span class="muted small" data-testid="flight-total-<%= f.id %>"><%= money(f.price * pax) %> for <%= pax %> travellers</span><% } %>
+    </div>
+    <% if (soldOut) { %>
+      <a href="/flight/<%= f.id %><%= detailQuery %>" class="btn" data-testid="flight-select-<%= f.id %>">Details</a>
+    <% } else { %>
+      <a href="/flight/<%= f.id %><%= detailQuery %>" class="btn btn-primary" data-testid="flight-select-<%= f.id %>">Select</a>
+    <% } %>
+  </div>
+</article>

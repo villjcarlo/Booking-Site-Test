@@ -1,0 +1,20 @@
+<%- include('partials/header', { bodyClass: 'no-nav-search' }) %>
+<section class="auth-card" data-testid="login-page">
+  <h1 id="page-title" data-testid="page-title">Log in to Movel</h1>
+  <%- include('partials/errors') %>
+  <form method="post" action="/login" id="login-form" data-testid="login-form" class="stack">
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" name="email" data-testid="login-email" value="<%= form.email || '' %>" autocomplete="email" required>
+    </div>
+    <%- include('partials/password-field', { fieldId: 'login-password', fieldName: 'password', label: 'Password', autocomplete: 'current-password' }) %>
+    <div class="row-between">
+      <span></span>
+      <a href="/forgot-password" id="forgot-password-link" data-testid="forgot-password-link">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="login-submit" data-testid="login-submit">Submit</button>
+  </form>
+  <p class="auth-switch">New to Movel? <a href="/signup" data-testid="go-to-signup">Create an account</a></p>
+</section>
+<%- include('partials/footer') %>
