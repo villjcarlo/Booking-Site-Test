@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<% const a = item; %>
+<%- include('partials/detail-top', { backHref: hasDates ? '/search' + searchQueryStringFallback : '/activities', backLabel: hasDates ? 'Back to results' : 'All activities', thumbLabel: a.city, thumbIcon: '🎟' }) %>
+<div class="detail-layout" data-testid="activity-detail">
+  <div class="detail-main">
+    <h1 id="page-title" data-testid="page-title"><%= a.name %></h1>
+    <p class="muted">📍 <%= a.city %> · <span class="chip"><%= a.category %></span> · ⏱ <%= a.duration_hours %> hours</p>
+    <p><span class="score score-five" data-testid="detail-rating">★ <%= a.rating.toFixed(1) %></span> <span class="muted"><%= a.review_count.toLocaleString() %> reviews</span></p>
+    <h2>What you'll do</h2>
+    <p><%= a.description %></p>
+    <h2>Good to know</h2>
+    <ul class="check-list"><li>Free cancellation up to 24 hours before</li><li>English-speaking guide</li><li>Show your booking on your phone</li></ul>
+    <% if (related.length) { %>
+      <h2>Places to stay in <%= a.city %></h2>
+      <ul class="link-list"><% related.forEach(function (h) { %><li><a href="/hotel/<%= h.id %>"><%= h.name %></a> · <%= money(h.price_per_night) %> per night</li><% }); %></ul>
+    <% } %>
+  </div>
+  <%- include('partials/book-box', {
+        unitPrice: a.price, unitLabel: 'per person',
+        totalLabel: pax > 1 ? 'Total for ' + pax + ' travellers' : null, totalAmount: money(a.price * pax) }) %>
+</div>
+<%- include('partials/footer') %>

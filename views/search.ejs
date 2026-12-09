@@ -1,0 +1,138 @@
+<%- include('partials/header') %>
+
+<section class="results-search" data-testid="results-search">
+  <%- include('partials/search-form', { prefix: 'results-search', compact: false, formType: type }) %>
+</section>
+
+<%- include('partials/errors') %>
+
+<div class="type-tabs" role="tablist" data-testid="result-tabs">
+  <% types.forEach(function (t) {
+       const href = isBrowse ? '/' + t + searchQueryString({ q: search.q }) : '/search' + searchQueryString(search, { type: t }); %>
+    <a href="<%= href %>" role="tab" aria-selected="<%= t === type %>" class="type-tab<%= t === type ? ' active' : '' %>" data-testid="tab-<%= t %>">
+      <%= { flights: '✈ Flights', hotels: '🏨 Hotels', activities: '🎟 Activities' }[t] %>
+    </a>
+  <% }); %>
+</div>
+
+<div class="results-layout">
+  <aside class="filters" data-testid="filters">
+    <form method="get" action="<%= isBrowse ? '/' + type : '/search' %>" id="filter-form" data-testid="filter-form">
+      <% if (!isBrowse) { %><input type="hidden" name="type" value="<%= type %>"><% } %>
+      <% ['q', 'adults', 'children', 'start', 'end'].forEach(function (k) { if (search[k] !== '' && search[k] !== undefined && (!isBrowse || k === 'q')) { %>
+        <input type="hidden" name="<%= k %>" value="<%= search[k] %>">
+      <% } }); %>
+      <input type="hidden" name="sort" value="<%= sort %>">
+      <h2 class="filters-title">Filters</h2>
+
+      <div class="filter-group">
+        <label for="filter-max-price">Max price (<%= currency %>)</label>
+        <input type="number" id="filter-max-price" name="max_price" min="0" step="any" data-testid="filter-max-price"
+               value="<%= filters.max_price !== null ? filters.max_price : '' %>" placeholder="Any">
+      </div>
+
+      <% if (type === 'flights') { %>
+        <fieldset class="filter-group">
+          <legend>Stops</legend>
+          <label><input type="radio" name="stops" value="" <%= filters.stops === '' ? 'checked' : '' %> data-testid="filter-stops-any"> Any</label>
+          <label><input type="radio" name="stops" value="0" <%= filters.stops === '0' ? 'checked' : '' %> data-testid="filter-stops-0"> Direct only</label>
+          <label><input type="radio" name="stops" value="1" <%= filters.stops === '1' ? 'checked' : '' %> data-testid="filter-stops-1"> 1 stop</label>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Airline</legend>
+          <% airlines.forEach(function (a) { %>
+            <label><input type="checkbox" name="airline" value="<%= a %>" <%= filters.airline.includes(a) ? 'checked' : '' %> data-testid="filter-airline-<%= a.toLowerCase().replace(/\s+/g, '-') %>"> <%= a %></label>
+          <% }); %>
+        </fieldset>
+      <% } %>
+
+      <% if (type === 'hotels') { %>
+        <fieldset class="filter-group">
+          <legend>Star rating</legend>
+          <% [['', 'Any'], ['3', '3★ and up'], ['4', '4★ and up'], ['5', '5★ only']].forEach(function (o) { %>
+            <label><input type="radio" name="stars" value="<%= o[0] %>" <%= String(filters.stars === null ? '' : filters.stars) === o[0] ? 'checked' : '' %> data-testid="filter-stars-<%= o[0] || 'any' %>"> <%= o[1] %></label>
+          <% }); %>
+        </fieldset>
+      <% } %>
+
+      <% if (type === 'hotels' || type === 'activities') {
+           const opts = type === 'hotels' ? [['', 'Any'], ['8', '8+ Very good'], ['9', '9+ Excellent']] : [['', 'Any'], ['4.5', '4.5+'], ['4.7', '4.7+']]; %>
+        <fieldset class="filter-group">
+          <legend>Guest rating</legend>
+          <% opts.forEach(function (o) { %>
+            <label><input type="radio" name="rating" value="<%= o[0] %>" <%= String(filters.rating === null ? '' : filters.rating) === o[0] ? 'checked' : '' %> data-testid="filter-rating-<%= o[0] || 'any' %>"> <%= o[1] %></label>
+          <% }); %>
+        </fieldset>
+      <% } %>
+
+      <% if (type === 'activities') { %>
+        <fieldset class="filter-group">
+          <legend>Category</legend>
+          <% categories.forEach(function (c) { %>
+            <label><input type="checkbox" name="category" value="<%= c %>" <%= filters.category.includes(c) ? 'checked' : '' %> data-testid="filter-category-<%= c.toLowerCase() %>"> <%= c %></label>
+          <% }); %>
+        </fieldset>
+      <% } %>
+
+      <button type="submit" class="btn btn-primary btn-block" id="apply-filters" data-testid="apply-filters">Apply filters</button>
+      <a href="<%= isBrowse ? '/' + type + searchQueryString({ q: search.q }) : '/search' + searchQueryString(search, { type: type }) %>" class="clear-link" data-testid="clear-filters">Clear filters</a>
+    </form>
+  </aside>
+
+  <section class="results" data-testid="results">
+    <div class="results-head">
+      <p id="result-count" data-testid="result-count">
+        <strong><%= total.toLocaleString() %></strong> <%= type %> found<% if (search.q) { %> for “<%= search.q %>”<% } %>
+        <% if (!isBrowse && !errors.length) { %><span class="muted"> · <%= search.start %> to <%= search.end %> · <%= search.adults %> adult<%= search.adults === 1 ? '' : 's' %><% if (search.children) { %>, <%= search.children %> child<%= search.children === 1 ? '' : 'ren' %><% } %></span><% } %>
+      </p>
+      <form method="get" action="<%= isBrowse ? '/' + type : '/search' %>" class="sort-form" id="sort-form" data-testid="sort-form">
+        <% if (!isBrowse) { %><input type="hidden" name="type" value="<%= type %>"><% } %>
+        <% ['q', 'adults', 'children', 'start', 'end'].forEach(function (k) { if (search[k] !== '' && search[k] !== undefined && (!isBrowse || k === 'q')) { %><input type="hidden" name="<%= k %>" value="<%= search[k] %>"><% } }); %>
+        <% if (filters.max_price !== null) { %><input type="hidden" name="max_price" value="<%= filters.max_price %>"><% } %>
+        <% if (filters.stops) { %><input type="hidden" name="stops" value="<%= filters.stops %>"><% } %>
+        <% if (filters.stars !== null) { %><input type="hidden" name="stars" value="<%= filters.stars %>"><% } %>
+        <% if (filters.rating !== null) { %><input type="hidden" name="rating" value="<%= filters.rating %>"><% } %>
+        <% filters.airline.forEach(function (a) { %><input type="hidden" name="airline" value="<%= a %>"><% }); %>
+        <% filters.category.forEach(function (c) { %><input type="hidden" name="category" value="<%= c %>"><% }); %>
+        <label for="sort-select">Sort by</label>
+        <select id="sort-select" name="sort" data-testid="sort-select" class="auto-submit">
+          <% sortLabels.forEach(function (o) { %><option value="<%= o[0] %>" <%= o[0] === sort ? 'selected' : '' %>><%= o[1] %></option><% }); %>
+        </select>
+        <noscript><button type="submit" class="btn btn-small">Sort</button></noscript>
+      </form>
+    </div>
+
+    <% if (!errors.length && results.length === 0) { %>
+      <div class="empty" id="no-results" data-testid="no-results">
+        <h2>No results found</h2>
+        <p>Try a different destination, other dates, or clear the filters.</p>
+      </div>
+    <% } %>
+
+    <div class="result-list" data-testid="result-list">
+      <% results.forEach(function (item) { %>
+        <%- include('partials/card-' + { flights: 'flight', hotels: 'hotel', activities: 'activity' }[type], { item: item }) %>
+      <% }); %>
+    </div>
+
+    <% if (pages > 1) {
+         const pageUrl = function (n) {
+           const params = new URLSearchParams(currentUrl.split('?')[1] || '');
+           params.set('page', n);
+           return currentPath + '?' + params.toString();
+         };
+         const first = Math.max(1, page - 2), last = Math.min(pages, page + 2); %>
+      <nav class="pagination" aria-label="Pages" data-testid="pagination">
+        <% if (page > 1) { %><a href="<%= pageUrl(page - 1) %>" data-testid="page-prev">← Previous</a><% } %>
+        <% if (first > 1) { %><a href="<%= pageUrl(1) %>" data-testid="page-1">1</a><% if (first > 2) { %><span>…</span><% } %><% } %>
+        <% for (let n = first; n <= last; n++) { %>
+          <% if (n === page) { %><span class="current" aria-current="page" data-testid="page-current"><%= n %></span><% } else { %><a href="<%= pageUrl(n) %>" data-testid="page-<%= n %>"><%= n %></a><% } %>
+        <% } %>
+        <% if (last < pages) { %><% if (last < pages - 1) { %><span>…</span><% } %><a href="<%= pageUrl(pages) %>" data-testid="page-<%= pages %>"><%= pages %></a><% } %>
+        <% if (page < pages) { %><a href="<%= pageUrl(page + 1) %>" data-testid="page-next">Next →</a><% } %>
+      </nav>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

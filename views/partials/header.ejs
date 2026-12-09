@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Movel</title>
+  <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body class="<%= locals.bodyClass || '' %>">
+  <header class="navbar" id="navbar" data-testid="navbar">
+    <div class="container nav-top">
+      <%- include('logo') %>
+
+      <nav class="nav-tabs" id="nav-tabs" data-testid="nav-tabs" aria-label="Main menu">
+        <% [
+          { href: '/flights', label: 'Flights', id: 'flights', match: ['/flights', '/flight/'] },
+          { href: '/hotels', label: 'Hotels', id: 'hotels', match: ['/hotels', '/hotel/'] },
+          { href: '/packages', label: 'Packages', id: 'packages', match: ['/packages', '/package/'] },
+          { href: '/activities', label: 'Activities', id: 'activities', match: ['/activities', '/activity/'] },
+          { href: '/deals', label: 'Deals', id: 'deals', match: ['/deals'] },
+        ].forEach(function (tab) {
+          const active = tab.match.some(function (m) { return currentPath.startsWith(m); }); %>
+          <a href="<%= tab.href %>" id="nav-<%= tab.id %>" data-testid="nav-<%= tab.id %>"
+             class="nav-tab<%= active ? ' active' : '' %>"<% if (active) { %> aria-current="page"<% } %>><%= tab.label %></a>
+        <% }); %>
+      </nav>
+
+      <div class="nav-right">
+        <label class="sr-only" for="language-select">Language</label>
+        <select id="language-select" name="language" class="nav-select" data-testid="language-select" title="Language">
+          <option value="en" selected>🌐 English</option>
+        </select>
+
+        <form method="post" action="/currency" class="currency-form" id="currency-form" data-testid="currency-form">
+          <input type="hidden" name="next" value="<%= currentUrl %>">
+          <label class="sr-only" for="currency-select">Currency</label>
+          <select id="currency-select" name="currency" class="nav-select" data-testid="currency-select" title="Currency">
+            <% currencies.forEach(function (c) { %>
+              <option value="<%= c %>" <%= c === currency ? 'selected' : '' %>><%= c %></option>
+            <% }); %>
+          </select>
+          <noscript><button type="submit" class="btn btn-small">Change</button></noscript>
+        </form>
+
+        <% if (user) { %>
+          <details class="profile-menu" id="profile-menu" data-testid="profile-menu">
+            <summary class="profile-button" id="profile-button" data-testid="profile-button" aria-label="Profile menu">
+              <span class="avatar" aria-hidden="true"><%= user.full_name.trim().charAt(0).toUpperCase() %></span>
+              <span class="profile-name" data-testid="profile-name"><%= user.full_name.split(' ')[0] %></span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div class="dropdown" data-testid="profile-dropdown">
+              <a href="/profile" id="menu-profile" data-testid="menu-profile">My profile</a>
+              <a href="/saved" id="menu-saved" data-testid="menu-saved">Saved</a>
+              <a href="/settings" id="menu-settings" data-testid="menu-settings">Settings</a>
+              <form method="post" action="/logout">
+                <button type="submit" id="menu-logout" data-testid="menu-logout">Log out</button>
+              </form>
+            </div>
+          </details>
+        <% } else { %>
+          <a href="/login" id="nav-login" data-testid="nav-login" class="btn btn-outline btn-small">Log in</a>
+          <a href="/signup" id="nav-signup" data-testid="nav-signup" class="btn btn-primary btn-small">Sign up</a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="nav-search" id="nav-search" data-testid="nav-search">
+      <div class="container">
+        <%- include('search-form', { prefix: 'nav-search', compact: true, formType: ({ flights: 'flights', flight: 'flights', hotels: 'hotels', hotel: 'hotels', activities: 'activities', activity: 'activities' })[locals.type] || 'hotels' }) %>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main" id="main-content" data-testid="main-content">
+    <% if (flash) { %>
+      <div class="alert alert-<%= flash.type %>" role="status" id="flash-message" data-testid="flash-message"><%= flash.text %></div>
+    <% } %>

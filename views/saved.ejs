@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1 id="page-title" data-testid="page-title">Saved</h1>
+  <p class="muted">Places and trips you saved for later. Tap the heart to remove one.</p>
+</div>
+<% if (!items.length) { %>
+  <div class="empty" data-testid="saved-empty">
+    <h2>Nothing saved yet</h2>
+    <p>Tap the ♡ on any flight, hotel, activity or package to save it here.</p>
+    <a href="/hotels" class="btn btn-primary">Browse hotels</a>
+  </div>
+<% } else { %>
+  <p data-testid="saved-count"><%= items.length %> saved item<%= items.length === 1 ? '' : 's' %></p>
+  <div class="result-list" data-testid="saved-list">
+    <% items.forEach(function (entry) { %>
+      <%- include('partials/card-' + entry.type, { item: entry.item, pax: 1, detailQuery: '', hasDates: false, nights: 1 }) %>
+    <% }); %>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

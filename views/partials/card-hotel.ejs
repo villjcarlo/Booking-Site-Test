@@ -1,0 +1,25 @@
+<% const h = item; %>
+<article class="result-card" data-testid="hotel-card-<%= h.id %>">
+  <%- include('thumb', { label: h.city, icon: '🏨' }) %>
+  <div class="result-body">
+    <h3 class="result-title"><a href="/hotel/<%= h.id %><%= detailQuery %>" data-testid="hotel-link-<%= h.id %>"><%= h.name %></a></h3>
+    <p class="stars" aria-label="<%= h.stars %> stars" data-testid="hotel-stars-<%= h.id %>"><%= '★'.repeat(h.stars) %><span class="stars-off"><%= '★'.repeat(5 - h.stars) %></span></p>
+    <p class="muted">📍 <%= h.city %> · <%= h.address %></p>
+    <p class="amenities"><% h.amenities.split(',').slice(0, 3).forEach(function (a) { %><span class="chip"><%= a %></span><% }); %></p>
+    <% if (h.rooms_left === 0) { %>
+      <span class="badge badge-danger" data-testid="hotel-soldout-<%= h.id %>">Sold out</span>
+    <% } else if (h.rooms_left <= 3) { %>
+      <span class="badge badge-warn">Only <%= h.rooms_left %> rooms left</span>
+    <% } %>
+  </div>
+  <div class="result-side">
+    <%- include('heart', { itemType: 'hotel', itemId: h.id }) %>
+    <div class="rating-block"><span class="score" data-testid="hotel-rating-<%= h.id %>"><%= h.rating.toFixed(1) %></span><span class="muted small"><%= h.review_count.toLocaleString() %> reviews</span></div>
+    <div class="price-block">
+      <span class="price" data-testid="hotel-price-<%= h.id %>"><%= money(h.price_per_night) %></span>
+      <span class="muted small">per night</span>
+      <% if (locals.hasDates && hasDates) { %><span class="muted small" data-testid="hotel-total-<%= h.id %>"><%= money(h.price_per_night * nights) %> for <%= nights %> night<%= nights === 1 ? '' : 's' %></span><% } %>
+    </div>
+    <a href="/hotel/<%= h.id %><%= detailQuery %>" class="btn btn-primary" data-testid="hotel-view-<%= h.id %>">View</a>
+  </div>
+</article>

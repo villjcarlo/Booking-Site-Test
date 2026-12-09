@@ -1,0 +1,31 @@
+<%- include('partials/header', { bodyClass: 'no-nav-search' }) %>
+<section class="auth-card" data-testid="verify-page">
+  <h1 id="page-title" data-testid="page-title">Verify your mobile number</h1>
+  <p>We sent a 6-digit code to <strong data-testid="masked-phone"><%= phone %></strong>.</p>
+
+  <% if (otp) { %>
+    <div class="test-box" data-testid="test-otp-box">
+      <span class="test-tag">TEST MODE</span>
+      <p>No real text message is sent. Your code is:</p>
+      <p class="otp-code" id="test-otp-code" data-testid="test-otp-code"><%= otp.code %></p>
+      <p class="small">Code expires in <strong id="otp-countdown" data-testid="otp-countdown" data-expires="<%= expiresAt %>">5:00</strong></p>
+    </div>
+  <% } %>
+
+  <%- include('partials/errors') %>
+
+  <form method="post" action="/verify-phone" id="verify-form" data-testid="verify-form" class="stack">
+    <div class="field">
+      <label for="otp-input">Enter code</label>
+      <input type="text" id="otp-input" name="code" data-testid="otp-input" inputmode="numeric" pattern="[0-9]{6}"
+             maxlength="6" autocomplete="one-time-code" placeholder="123456" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="verify-submit" data-testid="verify-submit">Submit</button>
+  </form>
+
+  <form method="post" action="/verify-phone/resend" class="resend-form">
+    <button type="submit" class="link-button" id="resend-code" data-testid="resend-code" data-available="<%= resendAt %>">Resend code</button>
+    <span class="muted small" id="resend-wait" data-testid="resend-wait"></span>
+  </form>
+</section>
+<%- include('partials/footer') %>

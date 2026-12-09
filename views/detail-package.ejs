@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<% const pk = item; %>
+<%- include('partials/detail-top', { backHref: '/packages', backLabel: 'All packages', thumbLabel: pk.destination, thumbIcon: '🧳' }) %>
+<div class="detail-layout" data-testid="package-detail">
+  <div class="detail-main">
+    <h1 id="page-title" data-testid="page-title"><%= pk.name %></h1>
+    <p class="muted">📍 <%= pk.destination %> · <%= pk.nights %> nights</p>
+    <% if (pk.original_price) { %><span class="badge badge-deal" data-testid="detail-deal">Save <%= Math.round((1 - pk.price / pk.original_price) * 100) %>%</span><% } %>
+    <h2>About this package</h2>
+    <p><%= pk.description %></p>
+    <h2>What's included</h2>
+    <ul class="check-list" data-testid="detail-includes"><% pk.includes.split(',').forEach(function (i) { %><li><%= i %></li><% }); %></ul>
+  </div>
+  <%- include('partials/book-box', { unitPrice: pk.price, unitLabel: 'per person', oldPrice: pk.original_price }) %>
+</div>
+<%- include('partials/footer') %>

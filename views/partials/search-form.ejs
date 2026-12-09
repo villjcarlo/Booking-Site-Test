@@ -1,0 +1,34 @@
+<%# The search form. Used in the navigation bar (compact) and on the home and results pages (big). %>
+<% const s = search || {}; const p = prefix; %>
+<form method="get" action="/search" class="search-form<%= compact ? ' search-compact' : ' search-big' %>"
+      id="<%= p %>-form" data-testid="<%= p %>-form" novalidate
+      <% if (!compact) { %>data-main-search<% } %>>
+  <input type="hidden" name="type" value="<%= formType %>">
+  <div class="field field-destination">
+    <label for="<%= p %>-destination">Destination</label>
+    <input type="text" id="<%= p %>-destination" name="q" data-testid="<%= p %>-destination"
+           placeholder="Enter a destination or property" value="<%= s.q || '' %>" maxlength="100" required autocomplete="off">
+  </div>
+  <div class="field field-number">
+    <label for="<%= p %>-adults">Adults</label>
+    <input type="number" id="<%= p %>-adults" name="adults" data-testid="<%= p %>-adults"
+           min="1" max="9" value="<%= s.adults || 1 %>" required>
+  </div>
+  <div class="field field-number">
+    <label for="<%= p %>-children">Children</label>
+    <input type="number" id="<%= p %>-children" name="children" data-testid="<%= p %>-children"
+           min="0" max="9" value="<%= s.children || 0 %>">
+  </div>
+  <div class="field field-date">
+    <label for="<%= p %>-start">Start date</label>
+    <input type="date" id="<%= p %>-start" name="start" data-testid="<%= p %>-start" class="date-start"
+           min="<%= today %>" value="<%= s.start || '' %>" required>
+  </div>
+  <div class="field field-date">
+    <label for="<%= p %>-end">End date</label>
+    <input type="date" id="<%= p %>-end" name="end" data-testid="<%= p %>-end" class="date-end"
+           min="<%= s.start && s.start >= today ? s.start : today %>" value="<%= s.end || '' %>" required>
+  </div>
+  <button type="submit" class="btn btn-primary search-button" id="<%= p %>-submit" data-testid="<%= p %>-submit">Search</button>
+  <p class="form-error search-error" id="<%= p %>-error" data-testid="<%= p %>-error" role="alert" hidden></p>
+</form>

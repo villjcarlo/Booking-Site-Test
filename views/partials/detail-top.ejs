@@ -1,0 +1,8 @@
+<a href="<%= backHref %>" class="back-link" data-testid="back-to-results">← <%= backLabel %></a>
+<div class="detail-gallery">
+  <%- include('thumb', { label: thumbLabel, icon: thumbIcon, big: true }) %>
+  <div class="gallery-side">
+    <%- include('thumb', { label: thumbLabel + ' 2', icon: thumbIcon }) %>
+    <%- include('thumb', { label: thumbLabel + ' 3', icon: thumbIcon }) %>
+  </div>
+</div>

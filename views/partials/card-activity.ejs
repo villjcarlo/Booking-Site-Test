@@ -1,0 +1,20 @@
+<% const a = item; %>
+<article class="result-card" data-testid="activity-card-<%= a.id %>">
+  <%- include('thumb', { label: a.city, icon: '🎟' }) %>
+  <div class="result-body">
+    <h3 class="result-title"><a href="/activity/<%= a.id %><%= detailQuery %>" data-testid="activity-link-<%= a.id %>"><%= a.name %></a></h3>
+    <p class="muted">📍 <%= a.city %> · <span class="chip"><%= a.category %></span></p>
+    <p><%= a.description %></p>
+    <p class="muted small">⏱ <%= a.duration_hours %> hour<%= a.duration_hours === 1 ? '' : 's' %></p>
+  </div>
+  <div class="result-side">
+    <%- include('heart', { itemType: 'activity', itemId: a.id }) %>
+    <div class="rating-block"><span class="score score-five" data-testid="activity-rating-<%= a.id %>">★ <%= a.rating.toFixed(1) %></span><span class="muted small"><%= a.review_count.toLocaleString() %> reviews</span></div>
+    <div class="price-block">
+      <span class="price" data-testid="activity-price-<%= a.id %>"><%= money(a.price) %></span>
+      <span class="muted small">per person</span>
+      <% if (pax > 1) { %><span class="muted small" data-testid="activity-total-<%= a.id %>"><%= money(a.price * pax) %> for <%= pax %> travellers</span><% } %>
+    </div>
+    <a href="/activity/<%= a.id %><%= detailQuery %>" class="btn btn-primary" data-testid="activity-view-<%= a.id %>">View</a>
+  </div>
+</article>

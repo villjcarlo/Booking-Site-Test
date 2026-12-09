@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1 id="page-title" data-testid="page-title">Deals</h1>
+  <p class="muted">Promo codes and packages on sale. Codes can be used when booking is added to the site.</p>
+</div>
+<section class="section" data-testid="deal-codes">
+  <h2>Promo codes</h2>
+  <div class="deal-strip">
+    <% deals.forEach(function (d) { %>
+      <div class="deal-code" data-testid="deal-<%= d.code %>">
+        <strong><%= d.percent_off %>% off</strong>
+        <span class="small"><%= d.description %></span>
+        <span class="muted small">For: <%= d.applies_to === 'all' ? 'everything' : d.applies_to + 's' %> · until <%= d.valid_until %></span>
+        <code data-testid="deal-code-<%= d.code %>"><%= d.code %></code>
+      </div>
+    <% }); %>
+  </div>
+</section>
+<section class="section" data-testid="deal-packages">
+  <h2>Packages on sale</h2>
+  <div class="result-list">
+    <% packages.forEach(function (pk) { %><%- include('partials/card-package', { item: pk }) %><% }); %>
+  </div>
+</section>
+<%- include('partials/footer') %>

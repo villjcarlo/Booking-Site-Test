@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1 id="page-title" data-testid="page-title">Travel packages</h1>
+  <p class="muted">Flight, hotel and tours together in one booking.</p>
+</div>
+<div class="result-list" data-testid="package-list">
+  <% packages.forEach(function (pk) { %><%- include('partials/card-package', { item: pk }) %><% }); %>
+</div>
+<%- include('partials/footer') %>

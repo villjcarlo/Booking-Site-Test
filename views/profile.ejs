@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<section class="panel" data-testid="profile-page">
+  <h1 id="page-title" data-testid="page-title">My profile</h1>
+  <dl class="details-list">
+    <dt>Full name</dt><dd data-testid="profile-full-name"><%= profile.full_name %></dd>
+    <dt>Email</dt><dd data-testid="profile-email"><%= profile.email %></dd>
+    <dt>Country</dt><dd data-testid="profile-country"><%= profile.country %></dd>
+    <dt>Mobile number</dt><dd data-testid="profile-mobile"><%= profile.phone_code %> <%= profile.mobile %> <span class="badge badge-ok">Verified</span></dd>
+    <dt>Member since</dt><dd><%= profile.created_at.slice(0, 10) %></dd>
+    <dt>Saved items</dt><dd><a href="/saved" data-testid="profile-saved-link"><%= savedCount %></a></dd>
+  </dl>
+</section>
+<%- include('partials/footer') %>
