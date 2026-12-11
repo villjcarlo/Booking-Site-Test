@@ -12,6 +12,7 @@
     <h2>Amenities</h2>
     <ul class="check-list" data-testid="detail-amenities"><% h.amenities.split(',').forEach(function (a) { %><li><%= a %></li><% }); %></ul>
     <p data-testid="detail-rooms"><%= h.rooms_left === 0 ? 'No rooms left for now.' : h.rooms_left + ' rooms left.' %></p>
+    <%- include('partials/reviews') %>
     <% if (related.length) { %>
       <h2>Things to do in <%= h.city %></h2>
       <ul class="link-list"><% related.forEach(function (a) { %><li><a href="/activity/<%= a.id %>"><%= a.name %></a> · <%= money(a.price) %></li><% }); %></ul>

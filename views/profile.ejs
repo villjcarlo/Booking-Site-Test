@@ -1,13 +1,58 @@
 <%- include('partials/header') %>
-<section class="panel" data-testid="profile-page">
+<div class="page-head">
   <h1 id="page-title" data-testid="page-title">My profile</h1>
-  <dl class="details-list">
-    <dt>Full name</dt><dd data-testid="profile-full-name"><%= profile.full_name %></dd>
-    <dt>Email</dt><dd data-testid="profile-email"><%= profile.email %></dd>
-    <dt>Country</dt><dd data-testid="profile-country"><%= profile.country %></dd>
-    <dt>Mobile number</dt><dd data-testid="profile-mobile"><%= profile.phone_code %> <%= profile.mobile %> <span class="badge badge-ok">Verified</span></dd>
-    <dt>Member since</dt><dd><%= profile.created_at.slice(0, 10) %></dd>
-    <dt>Saved items</dt><dd><a href="/saved" data-testid="profile-saved-link"><%= savedCount %></a></dd>
-  </dl>
-</section>
+  <p class="muted">Member since <%= profile.created_at.slice(0, 10) %><% if (profile.role !== 'user') { %> · <span class="badge badge-ok" data-testid="profile-role"><%= profile.role %></span><% } %></p>
+</div>
+<div class="stat-row">
+  <a class="stat" href="/bookings" data-testid="profile-bookings-link"><span class="muted small">Confirmed bookings</span><strong><%= bookingCount %></strong></a>
+  <a class="stat" href="/saved" data-testid="profile-saved-link"><span class="muted small">Saved items</span><strong><%= savedCount %></strong></a>
+  <div class="stat"><span class="muted small">Reviews written</span><strong data-testid="profile-review-count"><%= reviewCount %></strong></div>
+</div>
+
+<div class="profile-grid">
+  <section class="panel-box" data-testid="profile-details">
+    <h2>Your details</h2>
+    <%- include('partials/errors', { errors: detailErrors }) %>
+    <form method="post" action="/profile" id="profile-form" data-testid="profile-form" class="stack">
+      <div class="field"><label for="profile-full-name">Full name</label><input type="text" id="profile-full-name" name="full_name" data-testid="profile-full-name" value="<%= form.full_name %>" maxlength="100" required></div>
+      <div class="field">
+        <label for="profile-country">Country</label>
+        <select id="profile-country" name="country" data-testid="profile-country" required>
+          <% countries.forEach(function (c) { %><option value="<%= c.name %>" <%= form.country === c.name ? 'selected' : '' %>><%= c.name %></option><% }); %>
+        </select>
+      </div>
+      <div class="field"><label>Email</label><p class="static-value" data-testid="profile-email"><%= profile.email %></p></div>
+      <div class="field"><label>Mobile number</label><p class="static-value" data-testid="profile-mobile"><%= profile.phone_code %> <%= profile.mobile %> <span class="badge badge-ok">Verified</span></p></div>
+      <button type="submit" class="btn btn-primary" id="profile-submit" data-testid="profile-submit">Save details</button>
+    </form>
+  </section>
+
+  <section class="panel-box" data-testid="change-password">
+    <h2>Change password</h2>
+    <%- include('partials/errors', { errors: passwordErrors }) %>
+    <form method="post" action="/profile/password" id="password-form" data-testid="password-form" class="stack">
+      <%- include('partials/password-field', { fieldId: 'current-password', fieldName: 'current_password', label: 'Current password', autocomplete: 'current-password' }) %>
+      <%- include('partials/password-field', { fieldId: 'new-password', fieldName: 'new_password', label: 'New password', autocomplete: 'new-password', withRules: true }) %>
+      <ul class="password-rules" id="password-rules" data-testid="password-rules" data-for="new-password">
+        <li data-rule="length">At least 8 characters</li>
+        <li data-rule="letter">At least one letter</li>
+        <li data-rule="number">At least one number</li>
+      </ul>
+      <%- include('partials/password-field', { fieldId: 'confirm-new-password', fieldName: 'confirm_password', label: 'Confirm new password', autocomplete: 'new-password' }) %>
+      <p class="form-error" id="confirm-error" data-testid="confirm-error" hidden>The two passwords do not match.</p>
+      <button type="submit" class="btn btn-primary" id="password-submit" data-testid="password-submit">Change password</button>
+    </form>
+  </section>
+
+  <section class="panel-box danger-zone" data-testid="delete-account">
+    <h2>Delete account</h2>
+    <p>This deletes your account, bookings, saved items and reviews for good. It cannot be undone.</p>
+    <%- include('partials/errors', { errors: deleteErrors }) %>
+    <form method="post" action="/profile/delete" id="delete-form" data-testid="delete-form" class="stack">
+      <%- include('partials/password-field', { fieldId: 'delete-password', fieldName: 'password', label: 'Your password', autocomplete: 'current-password' }) %>
+      <div class="field"><label for="delete-confirm">Type DELETE to confirm</label><input type="text" id="delete-confirm" name="confirm_text" data-testid="delete-confirm" autocomplete="off" required></div>
+      <button type="submit" class="btn btn-danger" id="delete-submit" data-testid="delete-submit">Delete my account</button>
+    </form>
+  </section>
+</div>
 <%- include('partials/footer') %>

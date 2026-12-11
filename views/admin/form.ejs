@@ -1,0 +1,33 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <a href="/admin/<%= key %>" class="back-link">← All <%= r.label.toLowerCase() %></a>
+    <h1 id="page-title" data-testid="page-title"><%= title %><% if (item) { %> #<%= item.id %><% } %></h1>
+    <%- include('../partials/errors') %>
+    <form method="post" action="/admin/<%= key %>/<%= item ? item.id + '/edit' : 'new' %>" class="panel-box stack admin-form" id="admin-form" data-testid="admin-form">
+      <% r.fields.forEach(function (f) { const v = values[f.name] === null || values[f.name] === undefined ? '' : values[f.name]; %>
+        <% if (f.type === 'checkbox') { %>
+          <label class="check-field"><input type="checkbox" name="<%= f.name %>" value="1" <%= v ? 'checked' : '' %> data-testid="field-<%= f.name %>"> <%= f.label %></label>
+        <% } else { %>
+          <div class="field">
+            <label for="field-<%= f.name %>"><%= f.label %><% if (!f.required) { %> (optional)<% } %></label>
+            <% if (f.type === 'textarea') { %>
+              <textarea id="field-<%= f.name %>" name="<%= f.name %>" rows="4" data-testid="field-<%= f.name %>" <%= f.required ? 'required' : '' %>><%= v %></textarea>
+            <% } else if (f.type === 'select') { %>
+              <select id="field-<%= f.name %>" name="<%= f.name %>" data-testid="field-<%= f.name %>" <%= f.required ? 'required' : '' %>>
+                <% f.options.forEach(function (o) { %><option value="<%= o %>" <%= String(v) === o ? 'selected' : '' %>><%= o %></option><% }); %>
+              </select>
+            <% } else { %>
+              <input type="<%= f.type %>" id="field-<%= f.name %>" name="<%= f.name %>" value="<%= v %>" data-testid="field-<%= f.name %>"
+                <% if (f.min !== undefined) { %>min="<%= f.min %>"<% } %> <% if (f.type === 'number' && f.max !== undefined) { %>max="<%= f.max %>"<% } %>
+                <% if (f.step) { %>step="<%= f.step %>"<% } %> <%= f.required ? 'required' : '' %>>
+            <% } %>
+          </div>
+        <% } %>
+      <% }); %>
+      <button type="submit" class="btn btn-primary" id="admin-save" data-testid="admin-save">Save</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

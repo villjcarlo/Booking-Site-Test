@@ -10,6 +10,7 @@
     <p><%= a.description %></p>
     <h2>Good to know</h2>
     <ul class="check-list"><li>Free cancellation up to 24 hours before</li><li>English-speaking guide</li><li>Show your booking on your phone</li></ul>
+    <%- include('partials/reviews') %>
     <% if (related.length) { %>
       <h2>Places to stay in <%= a.city %></h2>
       <ul class="link-list"><% related.forEach(function (h) { %><li><a href="/hotel/<%= h.id %>"><%= h.name %></a> · <%= money(h.price_per_night) %> per night</li><% }); %></ul>

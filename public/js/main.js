@@ -113,6 +113,29 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.add('show-nav-search');
   }
 
+  // ---------- "Are you sure?" before deleting or cancelling ----------
+  document.querySelectorAll('form.confirm-form').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!window.confirm(form.dataset.confirm || 'Are you sure?')) event.preventDefault();
+    });
+  });
+
+  // ---------- Card number: add a space after every 4 digits ----------
+  const cardNumber = document.getElementById('card-number');
+  if (cardNumber) {
+    cardNumber.addEventListener('input', function () {
+      const digits = cardNumber.value.replace(/\D/g, '').slice(0, 19);
+      cardNumber.value = digits.replace(/(.{4})/g, '$1 ').trim();
+    });
+  }
+  const cardExpiry = document.getElementById('card-expiry');
+  if (cardExpiry) {
+    cardExpiry.addEventListener('input', function () {
+      const digits = cardExpiry.value.replace(/\D/g, '').slice(0, 4);
+      cardExpiry.value = digits.length > 2 ? digits.slice(0, 2) + '/' + digits.slice(2) : digits;
+    });
+  }
+
   // ---------- Close the profile menu when clicking somewhere else ----------
   const menu = document.getElementById('profile-menu');
   if (menu) {

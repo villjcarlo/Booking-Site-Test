@@ -11,4 +11,16 @@ const db = new DatabaseSync(DB_FILE);
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
 
+// Databases made by an older version of Movel don't have the "role" column yet.
+// This adds it, so the site keeps working after you pull new code.
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!userColumns.includes('role')) {
+  db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'");
+}
+
+const discountColumns = db.prepare('PRAGMA table_info(discounts)').all().map((c) => c.name);
+if (!discountColumns.includes('first_booking_only')) {
+  db.exec('ALTER TABLE discounts ADD COLUMN first_booking_only INTEGER NOT NULL DEFAULT 0');
+}
+
 module.exports = db;

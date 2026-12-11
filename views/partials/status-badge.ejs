@@ -1,0 +1,2 @@
+<% const labels = { pending: ['Awaiting payment', 'badge-warn'], confirmed: ['Confirmed', 'badge-ok'], cancelled: ['Cancelled', 'badge-danger'] }; const l = labels[status] || [status, '']; %>
+<span class="badge <%= l[1] %>" data-testid="booking-status-<%= ref %>"><%= l[0] %></span>

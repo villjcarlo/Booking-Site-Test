@@ -38,7 +38,7 @@ app.use((req, res, next) => {
   // The logged-in user (or null).
   res.locals.user = null;
   if (req.session.userId) {
-    const user = db.prepare('SELECT id, full_name, email, currency FROM users WHERE id = ?').get(req.session.userId);
+    const user = db.prepare('SELECT id, full_name, email, currency, role FROM users WHERE id = ?').get(req.session.userId);
     if (user) res.locals.user = user;
     else delete req.session.userId;
   }
@@ -76,6 +76,10 @@ app.use(require('./routes/auth'));
 app.use(require('./routes/pages'));
 app.use(require('./routes/search'));
 app.use(require('./routes/account'));
+app.use(require('./routes/booking'));
+app.use(require('./routes/reviews'));
+app.use(require('./routes/contact'));
+app.use('/admin', require('./routes/admin'));
 
 // Simple check that the server is running (useful for automated tests).
 app.get('/health', (req, res) => res.json({ status: 'ok' }));

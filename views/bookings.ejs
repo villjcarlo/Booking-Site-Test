@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1 id="page-title" data-testid="page-title">My bookings</h1>
+</div>
+<div class="type-tabs" role="tablist" data-testid="booking-tabs">
+  <% tabs.forEach(function (t) { %>
+    <a href="/bookings?tab=<%= t %>" role="tab" aria-selected="<%= t === tab %>" class="type-tab<%= t === tab ? ' active' : '' %>" data-testid="bookings-tab-<%= t %>">
+      <%= { upcoming: 'Upcoming', unpaid: 'Unpaid', past: 'Past', cancelled: 'Cancelled' }[t] %> (<%= counts[t] %>)
+    </a>
+  <% }); %>
+</div>
+<% if (!bookings.length) { %>
+  <div class="empty" data-testid="bookings-empty">
+    <h2>No <%= tab %> bookings</h2>
+    <p>When you book a flight, hotel, activity or package, it shows up here.</p>
+    <a href="/" class="btn btn-primary">Find a trip</a>
+  </div>
+<% } %>
+<div class="result-list" data-testid="booking-list">
+  <% bookings.forEach(function (b) { %>
+    <article class="result-card booking-card" data-testid="booking-card-<%= b.ref %>">
+      <%- include('partials/thumb', { label: b.item_type, icon: { flight: '✈', hotel: '🏨', activity: '🎟', package: '🧳' }[b.item_type] }) %>
+      <div class="result-body">
+        <p class="muted small">Booking <span data-testid="booking-ref-<%= b.ref %>"><%= b.ref %></span></p>
+        <h3 class="result-title"><a href="/bookings/<%= b.ref %>"><%= b.item_name %></a></h3>
+        <p class="muted"><%= b.start_time || b.start_date %><% if (b.end_date !== b.start_date) { %> to <%= b.end_date %><% } %> · <%= b.adults + b.children %> traveller<%= b.adults + b.children === 1 ? '' : 's' %></p>
+        <%- include('partials/status-badge', { status: b.status, ref: b.ref }) %>
+      </div>
+      <div class="result-side">
+        <div class="price-block"><span class="price" data-testid="booking-total-<%= b.ref %>"><%= money(b.total) %></span></div>
+        <% if (b.status === 'pending') { %>
+          <a href="/pay/<%= b.ref %>" class="btn btn-primary" data-testid="booking-pay-<%= b.ref %>">Pay now</a>
+        <% } %>
+        <a href="/bookings/<%= b.ref %>" class="btn" data-testid="booking-view-<%= b.ref %>">View booking</a>
+      </div>
+    </article>
+  <% }); %>
+</div>
+<%- include('partials/footer') %>

@@ -2,7 +2,7 @@
 const express = require('express');
 const db = require('../db/database');
 const { readSearch, searchProblems, searchQueryString, travellers, nights, toPhp } = require('../lib/search');
-const { today } = require('../lib/helpers');
+const { nowLocal } = require('../lib/helpers');
 
 const router = express.Router();
 const PER_PAGE = 10;
@@ -70,10 +70,10 @@ function buildQuery(type, search, filters, currency, requireDates) {
     if (requireDates) {
       where.push('substr(depart_time, 1, 10) BETWEEN ? AND ?');
       params.push(search.start, search.end);
-    } else {
-      where.push('substr(depart_time, 1, 10) >= ?');
-      params.push(today());
     }
+    // Never show flights that have already left.
+    where.push('depart_time > ?');
+    params.push(nowLocal());
     if (maxPricePhp !== null) { where.push('price <= ?'); params.push(maxPricePhp); }
     if (filters.stops !== '') { where.push('stops = ?'); params.push(Number(filters.stops)); }
     if (filters.airline.length) {

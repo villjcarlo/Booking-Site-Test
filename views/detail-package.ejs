@@ -10,6 +10,7 @@
     <p><%= pk.description %></p>
     <h2>What's included</h2>
     <ul class="check-list" data-testid="detail-includes"><% pk.includes.split(',').forEach(function (i) { %><li><%= i %></li><% }); %></ul>
+    <%- include('partials/reviews') %>
   </div>
   <%- include('partials/book-box', { unitPrice: pk.price, unitLabel: 'per person', oldPrice: pk.original_price }) %>
 </div>

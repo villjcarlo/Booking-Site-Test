@@ -1,0 +1,35 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <h1 id="page-title" data-testid="page-title">Users</h1>
+    <p class="muted">Roles: <strong>user</strong> (normal customer), <strong>support</strong> (bookings, reviews, messages), <strong>admin</strong> (everything).</p>
+    <form method="get" action="/admin/users" class="admin-search">
+      <input type="search" name="q" value="<%= q %>" placeholder="Name or email" data-testid="admin-search-input">
+      <button type="submit" class="btn btn-small btn-primary" data-testid="admin-search-submit">Search</button>
+    </form>
+    <table class="data-table" data-testid="admin-users-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Verified</th><th>Locked</th><th>Role</th></tr></thead>
+      <tbody>
+        <% users.forEach(function (u) { %>
+          <tr data-testid="admin-user-<%= u.id %>">
+            <td><%= u.id %></td><td><%= u.full_name %></td><td><%= u.email %></td>
+            <td><%= u.phone_verified ? 'Yes' : 'No' %></td>
+            <td><%= u.locked_until && u.locked_until > new Date().toISOString().replace('T', ' ').slice(0, 19) ? 'Yes' : 'No' %></td>
+            <td>
+              <% if (u.id === user.id) { %><span data-testid="admin-user-role-<%= u.id %>"><%= u.role %> (you)</span><% } else { %>
+                <form method="post" action="/admin/users/<%= u.id %>/role" class="inline-form">
+                  <select name="role" data-testid="admin-user-role-<%= u.id %>">
+                    <% roles.forEach(function (r) { %><option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= r %></option><% }); %>
+                  </select>
+                  <button type="submit" class="btn btn-small" data-testid="admin-user-save-<%= u.id %>">Save</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/footer') %>

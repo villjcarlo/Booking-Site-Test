@@ -1,0 +1,18 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <h1 id="page-title" data-testid="page-title">Dashboard</h1>
+    <div class="stat-row">
+      <div class="stat"><span class="muted small">Users</span><strong data-testid="stat-users"><%= stats.users %></strong></div>
+      <div class="stat"><span class="muted small">Confirmed bookings</span><strong data-testid="stat-confirmed"><%= stats.confirmed %></strong></div>
+      <div class="stat"><span class="muted small">Upcoming trips</span><strong data-testid="stat-upcoming"><%= stats.upcoming %></strong></div>
+      <div class="stat"><span class="muted small">Unpaid bookings</span><strong data-testid="stat-pending"><%= stats.pending %></strong></div>
+      <div class="stat"><span class="muted small">Revenue after refunds</span><strong data-testid="stat-revenue"><%= money(stats.revenue) %></strong></div>
+      <a class="stat" href="/admin/messages"><span class="muted small">Open messages</span><strong data-testid="stat-messages"><%= stats.openMessages %></strong></a>
+    </div>
+    <h2>Latest bookings</h2>
+    <%- include('_bookings-table', { bookings: recent }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

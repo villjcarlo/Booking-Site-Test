@@ -1,0 +1,29 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <h1 id="page-title" data-testid="page-title">Reviews</h1>
+    <% if (!reviews.length) { %><p class="muted">No reviews yet.</p><% } else { %>
+    <table class="data-table" data-testid="admin-reviews-table">
+      <thead><tr><th>Date</th><th>By</th><th>For</th><th>Rating</th><th>Review</th><th></th></tr></thead>
+      <tbody>
+        <% reviews.forEach(function (r) { %>
+          <tr data-testid="admin-review-<%= r.id %>">
+            <td><%= r.created_at.slice(0, 10) %></td><td><%= r.email %></td>
+            <td><a href="/<%= r.item_type %>/<%= r.item_id %>#reviews"><%= r.item_type %> #<%= r.item_id %></a></td>
+            <td><%= '★'.repeat(r.rating) %></td>
+            <td><strong><%= r.title %></strong><br><span class="small"><%= r.comment %></span></td>
+            <td>
+              <form method="post" action="/reviews/<%= r.id %>/delete" class="confirm-form" data-confirm="Delete this review?">
+                <input type="hidden" name="next" value="/admin/reviews">
+                <button type="submit" class="btn btn-small btn-danger" data-testid="admin-review-delete-<%= r.id %>">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

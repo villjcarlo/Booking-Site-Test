@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../db/database');
 const { readSearch, travellers, nights, searchQueryString } = require('../lib/search');
 const { today, isValidDateString } = require('../lib/helpers');
+const { reviewInfo } = require('../lib/reviews');
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ router.get('/', (req, res) => {
   const deals = db.prepare("SELECT * FROM discounts WHERE is_active = 1 AND valid_until >= ? ORDER BY percent_off DESC LIMIT 4").all(today());
   const hotels = db.prepare('SELECT * FROM hotels WHERE is_featured = 1 ORDER BY rating DESC LIMIT 6').all();
   if (req.query.logged_out) res.locals.flash = { type: 'success', text: 'You have been logged out.' };
+  if (req.query.deleted) res.locals.flash = { type: 'success', text: 'Your account has been deleted.' };
   res.render('index', { title: 'Book flights, hotels and activities', destinations, packages, deals, hotels });
 });
 
@@ -47,17 +49,18 @@ router.get('/:type(flight|hotel|activity|package)/:id(\\d+)', (req, res, next) =
   } else if (type === 'activity') {
     related = db.prepare('SELECT * FROM hotels WHERE city = ? ORDER BY rating DESC LIMIT 3').all(item.city);
   }
+  // A review that had mistakes comes back here so the person doesn't lose what they typed.
+  let reviewDraft = req.session.reviewDraft;
+  delete req.session.reviewDraft;
+  if (!reviewDraft || reviewDraft.type !== type || reviewDraft.itemId !== item.id) reviewDraft = null;
   res.render(`detail-${type}`, {
+    reviews: reviewInfo(type, item.id, res.locals.user), reviewDraft,
     title: item.name || `${item.origin} to ${item.destination}`,
     item, type, related, search, hasDates,
     pax: travellers(search), nights: nights(search),
+    bookQuery: searchQueryString(search),
     searchQueryStringFallback: searchQueryString(search, { type: { flight: 'flights', hotel: 'hotels', activity: 'activities' }[type] }),
   });
-});
-
-// The Book button. Booking and payment are not built yet.
-router.get('/book/:type(flight|hotel|activity|package)/:id(\\d+)', (req, res) => {
-  res.render('book-soon', { title: 'Booking coming soon', backUrl: `/${req.params.type}/${req.params.id}` });
 });
 
 module.exports = router;
