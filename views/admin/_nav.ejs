@@ -1,0 +1,9 @@
+<% const isAdmin = user.role === 'admin';
+   const links = [['dashboard', '/admin', 'Dashboard', true], ['bookings', '/admin/bookings', 'Bookings', true], ['messages', '/admin/messages', 'Messages', true], ['reviews', '/admin/reviews', 'Reviews', true],
+                  ['flights', '/admin/flights', 'Flights', isAdmin], ['hotels', '/admin/hotels', 'Hotels', isAdmin], ['activities', '/admin/activities', 'Activities', isAdmin], ['packages', '/admin/packages', 'Packages', isAdmin], ['discounts', '/admin/discounts', 'Promo codes', isAdmin], ['users', '/admin/users', 'Users', isAdmin]]; %>
+<nav class="admin-nav" data-testid="admin-nav" aria-label="Admin menu">
+  <p class="admin-role">Signed in as <strong data-testid="admin-role"><%= user.role %></strong></p>
+  <% links.filter(function (l) { return l[3]; }).forEach(function (l) { %>
+    <a href="<%= l[1] %>" class="<%= section === l[0] ? 'active' : '' %>" data-testid="admin-nav-<%= l[0] %>"><%= l[2] %></a>
+  <% }); %>
+</nav>

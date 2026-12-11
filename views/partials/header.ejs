@@ -52,9 +52,14 @@
               <span aria-hidden="true">▾</span>
             </summary>
             <div class="dropdown" data-testid="profile-dropdown">
-              <a href="/profile" id="menu-profile" data-testid="menu-profile">My profile</a>
+              <a href="/bookings" id="menu-bookings" data-testid="menu-bookings">My bookings</a>
               <a href="/saved" id="menu-saved" data-testid="menu-saved">Saved</a>
+              <a href="/payments" id="menu-payments" data-testid="menu-payments">Payments</a>
+              <a href="/profile" id="menu-profile" data-testid="menu-profile">My profile</a>
               <a href="/settings" id="menu-settings" data-testid="menu-settings">Settings</a>
+              <% if (user.role === 'admin' || user.role === 'support') { %>
+                <a href="/admin" id="menu-admin" data-testid="menu-admin">Admin</a>
+              <% } %>
               <form method="post" action="/logout">
                 <button type="submit" id="menu-logout" data-testid="menu-logout">Log out</button>
               </form>

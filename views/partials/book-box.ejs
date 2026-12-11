@@ -7,7 +7,7 @@
   <% if (locals.unavailable) { %>
     <button class="btn btn-block" disabled data-testid="book-button">Sold out</button>
   <% } else { %>
-    <a href="/book/<%= type %>/<%= item.id %>" class="btn btn-primary btn-block" id="book-button" data-testid="book-button">Book now</a>
+    <a href="/checkout/<%= type %>/<%= item.id %><%= bookQuery %>" class="btn btn-primary btn-block" id="book-button" data-testid="book-button">Book now</a>
   <% } %>
-  <p class="muted small center">You won't be charged. This is a practice site.</p>
+  <p class="muted small center">Practice site: only test cards work, no real money.</p>
 </aside>

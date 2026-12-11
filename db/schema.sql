@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   failed_logins   INTEGER NOT NULL DEFAULT 0,
   locked_until    TEXT,                       -- time the account unlocks, if locked
   currency        TEXT    NOT NULL DEFAULT 'PHP',
+  role            TEXT    NOT NULL DEFAULT 'user',  -- 'user', 'support' or 'admin'
   created_at      TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -105,7 +106,8 @@ CREATE TABLE IF NOT EXISTS discounts (
   percent_off  INTEGER NOT NULL,
   applies_to   TEXT    NOT NULL,      -- 'flight', 'hotel', 'activity', 'package' or 'all'
   valid_until  TEXT    NOT NULL,
-  is_active    INTEGER NOT NULL DEFAULT 1
+  is_active    INTEGER NOT NULL DEFAULT 1,
+  first_booking_only INTEGER NOT NULL DEFAULT 0  -- 1 = only works if you have no paid bookings yet
 );
 
 -- Items a user saved with the heart button.
@@ -116,4 +118,85 @@ CREATE TABLE IF NOT EXISTS saved_items (
   item_id     INTEGER NOT NULL,
   created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
   UNIQUE (user_id, item_type, item_id)
+);
+
+-- ===== Added in round 2: bookings, payments, reviews, contact messages =====
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  ref               TEXT    NOT NULL UNIQUE,     -- booking number shown to the user, e.g. MV-7K3Q9P
+  user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  item_type         TEXT    NOT NULL,            -- 'flight', 'hotel', 'activity' or 'package'
+  item_id           INTEGER NOT NULL,
+  item_name         TEXT    NOT NULL,            -- copy of the name, kept even if the item is deleted later
+  start_date        TEXT    NOT NULL,            -- 'YYYY-MM-DD'
+  end_date          TEXT    NOT NULL,
+  start_time        TEXT,                        -- departure time for flights ('YYYY-MM-DD HH:MM')
+  adults            INTEGER NOT NULL,
+  children          INTEGER NOT NULL DEFAULT 0,
+  rooms             INTEGER NOT NULL DEFAULT 0,  -- hotels only
+  nights            INTEGER NOT NULL DEFAULT 0,  -- hotels and packages
+  unit_price        REAL    NOT NULL,            -- all money in PHP
+  subtotal          REAL    NOT NULL,
+  discount_code     TEXT,
+  discount_amount   REAL    NOT NULL DEFAULT 0,
+  taxes             REAL    NOT NULL DEFAULT 0,
+  total             REAL    NOT NULL,
+  lead_name         TEXT    NOT NULL,
+  lead_email        TEXT    NOT NULL,
+  lead_phone        TEXT    NOT NULL,
+  special_requests  TEXT,
+  status            TEXT    NOT NULL DEFAULT 'pending',  -- 'pending' (not paid), 'confirmed' or 'cancelled'
+  refund_amount     REAL    NOT NULL DEFAULT 0,
+  created_at        TEXT    NOT NULL DEFAULT (datetime('now')),
+  paid_at           TEXT,
+  cancelled_at      TEXT
+);
+
+-- Each traveller on a flight booking (name, birthday, passport).
+CREATE TABLE IF NOT EXISTS booking_travellers (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id  INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  full_name   TEXT    NOT NULL,
+  birth_date  TEXT    NOT NULL,
+  passport    TEXT    NOT NULL
+);
+
+-- Every payment try, refund included. Only the last 4 card digits are ever saved.
+CREATE TABLE IF NOT EXISTS payments (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id  INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        TEXT    NOT NULL DEFAULT 'payment',  -- 'payment' or 'refund'
+  amount      REAL    NOT NULL,
+  card_brand  TEXT,
+  card_last4  TEXT,
+  status      TEXT    NOT NULL,                    -- 'succeeded' or 'declined'
+  message     TEXT,
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  item_type   TEXT    NOT NULL,     -- 'hotel', 'activity' or 'package'
+  item_id     INTEGER NOT NULL,
+  rating      INTEGER NOT NULL,     -- 1 to 5 stars
+  title       TEXT    NOT NULL,
+  comment     TEXT    NOT NULL,
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, item_type, item_id)   -- one review per person per place
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket      TEXT    NOT NULL UNIQUE,
+  user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  name        TEXT    NOT NULL,
+  email       TEXT    NOT NULL,
+  subject     TEXT    NOT NULL,
+  booking_ref TEXT,
+  message     TEXT    NOT NULL,
+  status      TEXT    NOT NULL DEFAULT 'open',   -- 'open' or 'closed'
+  created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );

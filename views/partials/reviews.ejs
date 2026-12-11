@@ -1,0 +1,61 @@
+<section class="reviews" id="reviews" data-testid="reviews">
+  <h2>Guest reviews</h2>
+  <% if (reviews.list.length) { %>
+    <div class="review-summary" data-testid="review-summary">
+      <div class="review-average">
+        <span class="big-number" data-testid="review-average"><%= reviews.average.toFixed(1) %></span>
+        <span class="stars"><%= '★'.repeat(Math.round(reviews.average)) %><span class="stars-off"><%= '★'.repeat(5 - Math.round(reviews.average)) %></span></span>
+        <span class="muted small" data-testid="review-count"><%= reviews.list.length %> review<%= reviews.list.length === 1 ? '' : 's' %> on Movel</span>
+      </div>
+      <div class="review-bars">
+        <% reviews.counts.forEach(function (c) { %>
+          <div class="review-bar"><span><%= c.stars %>★</span><span class="bar"><span style="width: <%= Math.round(c.count / reviews.list.length * 100) %>%"></span></span><span class="muted small"><%= c.count %></span></div>
+        <% }); %>
+      </div>
+    </div>
+  <% } else { %>
+    <p class="muted" data-testid="no-reviews">No reviews yet.</p>
+  <% } %>
+
+  <% if (reviews.canWrite) { %>
+    <form method="post" action="/reviews" class="panel-box review-form stack" id="review-form" data-testid="review-form">
+      <h3>Write a review</h3>
+      <% if (reviewDraft && reviewDraft.errors) { %><%- include('errors', { errors: reviewDraft.errors }) %><% } %>
+      <input type="hidden" name="item_type" value="<%= type %>">
+      <input type="hidden" name="item_id" value="<%= item.id %>">
+      <fieldset class="star-input" data-testid="review-rating">
+        <legend>Your rating</legend>
+        <% [5, 4, 3, 2, 1].forEach(function (n) { %>
+          <input type="radio" id="rating-<%= n %>" name="rating" value="<%= n %>" data-testid="rating-<%= n %>" <%= reviewDraft && reviewDraft.rating === n ? 'checked' : '' %>><label for="rating-<%= n %>" title="<%= n %> star<%= n === 1 ? '' : 's' %>">★</label>
+        <% }); %>
+      </fieldset>
+      <div class="field"><label for="review-title">Title</label><input type="text" id="review-title" name="title" data-testid="review-title" maxlength="100" value="<%= reviewDraft ? reviewDraft.title : '' %>" required></div>
+      <div class="field"><label for="review-comment">Your review</label><textarea id="review-comment" name="comment" data-testid="review-comment" rows="4" maxlength="1000" required><%= reviewDraft ? reviewDraft.comment : '' %></textarea><p class="hint">10 to 1,000 characters.</p></div>
+      <button type="submit" class="btn btn-primary" id="review-submit" data-testid="review-submit">Post review</button>
+    </form>
+  <% } else if (reviews.reason === 'login') { %>
+    <p class="muted small" data-testid="review-note"><a href="/login?next=<%= encodeURIComponent(currentUrl) %>">Log in</a> to write a review after your trip.</p>
+  <% } else if (reviews.reason === 'no-trip') { %>
+    <p class="muted small" data-testid="review-note">You can review this after you've booked and finished a trip here.</p>
+  <% } else if (reviews.reason === 'already') { %>
+    <p class="muted small" data-testid="review-note">Thanks, you've already reviewed this.</p>
+  <% } %>
+
+  <div class="review-list" data-testid="review-list">
+    <% reviews.list.forEach(function (r) { %>
+      <article class="review" data-testid="review-<%= r.id %>">
+        <div class="review-head">
+          <span class="avatar" aria-hidden="true"><%= r.full_name.charAt(0).toUpperCase() %></span>
+          <div><strong><%= r.full_name.split(' ')[0] %></strong><span class="muted small"> · <%= r.created_at.slice(0, 10) %></span><br><span class="stars" aria-label="<%= r.rating %> stars"><%= '★'.repeat(r.rating) %><span class="stars-off"><%= '★'.repeat(5 - r.rating) %></span></span></div>
+        </div>
+        <h4 data-testid="review-title-<%= r.id %>"><%= r.title %></h4>
+        <p data-testid="review-text-<%= r.id %>"><%= r.comment %></p>
+        <% if (user && (user.id === r.user_id || user.role === 'admin' || user.role === 'support')) { %>
+          <form method="post" action="/reviews/<%= r.id %>/delete" class="confirm-form" data-confirm="Delete this review?">
+            <button type="submit" class="link-button small" data-testid="review-delete-<%= r.id %>">Delete review</button>
+          </form>
+        <% } %>
+      </article>
+    <% }); %>
+  </div>
+</section>

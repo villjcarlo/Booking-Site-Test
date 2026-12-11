@@ -2,7 +2,7 @@
 const express = require('express');
 const db = require('../db/database');
 const { requireLogin } = require('../lib/auth');
-const { safeNextUrl, CURRENCIES } = require('../lib/helpers');
+const { safeNextUrl, CURRENCIES, COUNTRIES, checkPassword, hashPassword, passwordProblems } = require('../lib/helpers');
 
 const router = express.Router();
 const SAVED_TABLES = { flight: 'flights', hotel: 'hotels', activity: 'activities', package: 'packages' };
@@ -48,13 +48,68 @@ router.get('/saved', requireLogin, (req, res) => {
   res.render('saved', { title: 'Saved', items });
 });
 
-// ---------- Profile and settings ----------
-router.get('/profile', requireLogin, (req, res) => {
-  const profile = db.prepare('SELECT full_name, country, phone_code, mobile, email, created_at FROM users WHERE id = ?').get(res.locals.user.id);
-  const savedCount = db.prepare('SELECT COUNT(*) AS count FROM saved_items WHERE user_id = ?').get(res.locals.user.id).count;
-  res.render('profile', { title: 'My profile', profile, savedCount });
+// ---------- Profile ----------
+function renderProfile(res, extra = {}, status = 200) {
+  const userId = res.locals.user.id;
+  const profile = db.prepare('SELECT full_name, country, phone_code, mobile, email, role, created_at FROM users WHERE id = ?').get(userId);
+  const savedCount = db.prepare('SELECT COUNT(*) AS count FROM saved_items WHERE user_id = ?').get(userId).count;
+  const bookingCount = db.prepare("SELECT COUNT(*) AS count FROM bookings WHERE user_id = ? AND status = 'confirmed'").get(userId).count;
+  const reviewCount = db.prepare('SELECT COUNT(*) AS count FROM reviews WHERE user_id = ?').get(userId).count;
+  res.status(status).render('profile', {
+    title: 'My profile', profile, savedCount, bookingCount, reviewCount, countries: COUNTRIES,
+    form: { full_name: profile.full_name, country: profile.country },
+    detailErrors: [], passwordErrors: [], deleteErrors: [], ...extra,
+  });
+}
+
+router.get('/profile', requireLogin, (req, res) => renderProfile(res));
+
+// Edit name and country.
+router.post('/profile', requireLogin, (req, res) => {
+  const form = { full_name: String(req.body.full_name || '').trim(), country: String(req.body.country || '') };
+  const errors = [];
+  if (form.full_name.length < 2 || form.full_name.length > 100) errors.push('Please enter your full name (2 to 100 characters).');
+  if (!COUNTRIES.find((c) => c.name === form.country)) errors.push('Please choose your country.');
+  if (errors.length) return renderProfile(res, { form, detailErrors: errors }, 400);
+  db.prepare('UPDATE users SET full_name = ?, country = ? WHERE id = ?').run(form.full_name, form.country, res.locals.user.id);
+  req.flash('success', 'Your details have been saved.');
+  res.redirect('/profile');
 });
 
+// Change password: the current password is needed first.
+router.post('/profile/password', requireLogin, (req, res) => {
+  const user = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(res.locals.user.id);
+  const current = req.body.current_password || '';
+  const next = req.body.new_password || '';
+  const errors = [];
+  if (!current || !checkPassword(current, user.password_hash)) {
+    errors.push('Your current password is not correct.');
+  } else {
+    errors.push(...passwordProblems(next));
+    if (next !== (req.body.confirm_password || '')) errors.push('The two new passwords do not match.');
+    if (next && next === current) errors.push('The new password must be different from the current one.');
+  }
+  if (errors.length) return renderProfile(res, { passwordErrors: errors }, 400);
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), res.locals.user.id);
+  req.flash('success', 'Your password has been changed.');
+  res.redirect('/profile');
+});
+
+// Delete account: needs the password and the word DELETE typed in.
+router.post('/profile/delete', requireLogin, (req, res) => {
+  const user = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(res.locals.user.id);
+  const errors = [];
+  if (!checkPassword(req.body.password || '', user.password_hash)) errors.push('Your password is not correct.');
+  if ((req.body.confirm_text || '').trim() !== 'DELETE') errors.push('Type DELETE in capital letters to confirm.');
+  if (errors.length) return renderProfile(res, { deleteErrors: errors }, 400);
+  db.prepare('DELETE FROM users WHERE id = ?').run(res.locals.user.id); // bookings, saved items and reviews go too
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.redirect('/?deleted=1');
+  });
+});
+
+// ---------- Settings ----------
 router.get('/settings', requireLogin, (req, res) => {
   res.render('settings', { title: 'Settings' });
 });

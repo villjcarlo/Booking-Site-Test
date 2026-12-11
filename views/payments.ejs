@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <h1 id="page-title" data-testid="page-title">Payments</h1>
+  <p class="muted">Every payment and refund on your account. Only the last 4 digits of a card are ever saved.</p>
+</div>
+<div class="stat-row">
+  <div class="stat"><span class="muted small">Total paid</span><strong data-testid="total-paid"><%= money(totalPaid) %></strong></div>
+  <div class="stat"><span class="muted small">Total refunded</span><strong data-testid="total-refunded"><%= money(totalRefunded) %></strong></div>
+</div>
+<% if (!payments.length) { %>
+  <div class="empty" data-testid="payments-empty"><h2>No payments yet</h2></div>
+<% } else { %>
+  <table class="data-table" data-testid="payments-table">
+    <thead><tr><th>Date</th><th>Booking</th><th>What</th><th>Card</th><th>Status</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <% payments.forEach(function (p) { %>
+        <tr data-testid="payment-row-<%= p.id %>">
+          <td><%= p.created_at.slice(0, 16) %></td>
+          <td><a href="/bookings/<%= p.ref %>"><%= p.ref %></a><br><span class="muted small"><%= p.item_name %></span></td>
+          <td><%= p.kind === 'refund' ? 'Refund' : 'Payment' %></td>
+          <td><%= p.card_brand ? p.card_brand + ' •••• ' + p.card_last4 : '-' %></td>
+          <td><span class="badge <%= p.status === 'succeeded' ? 'badge-ok' : 'badge-danger' %>"><%= p.status %></span></td>
+          <td class="num"><%= p.kind === 'refund' ? '−' : '' %><%= money(p.amount) %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('partials/footer') %>

@@ -19,6 +19,11 @@ function pick(list) {
 
 function run() {
   db.exec(`
+    DELETE FROM contact_messages;
+    DELETE FROM reviews;
+    DELETE FROM payments;
+    DELETE FROM booking_travellers;
+    DELETE FROM bookings;
     DELETE FROM saved_items;
     DELETE FROM password_resets;
     DELETE FROM otp_codes;
@@ -35,11 +40,14 @@ function run() {
 
   // ---------- Test accounts ----------
   const addUser = db.prepare(`
-    INSERT INTO users (full_name, country, phone_code, mobile, email, password_hash, phone_verified)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`);
-  addUser.run('Test User', 'Philippines', '+63', '9171234567', 'test@example.com', hashPassword('Password123'), 1);
-  addUser.run('Second Tester', 'Japan', '+81', '9012345678', 'tester2@example.com', hashPassword('Password123'), 1);
-  addUser.run('Unverified User', 'Philippines', '+63', '9179876543', 'unverified@example.com', hashPassword('Password123'), 0);
+    INSERT INTO users (full_name, country, phone_code, mobile, email, password_hash, phone_verified, role)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+  const password = hashPassword('Password123');
+  addUser.run('Test User', 'Philippines', '+63', '9171234567', 'test@example.com', password, 1, 'user');            // id 1
+  addUser.run('Second Tester', 'Japan', '+81', '9012345678', 'tester2@example.com', password, 1, 'user');          // id 2
+  addUser.run('Unverified User', 'Philippines', '+63', '9179876543', 'unverified@example.com', password, 0, 'user'); // id 3
+  addUser.run('Admin User', 'Philippines', '+63', '9170000001', 'admin@example.com', password, 1, 'admin');         // id 4
+  addUser.run('Support Agent', 'Philippines', '+63', '9170000002', 'support@example.com', password, 1, 'support');  // id 5
 
   // ---------- Destinations ----------
   const destinations = [
@@ -175,20 +183,73 @@ function run() {
 
   // ---------- Discount codes ----------
   const addDiscount = db.prepare(`
-    INSERT INTO discounts (code, description, percent_off, applies_to, valid_until, is_active)
-    VALUES (?, ?, ?, ?, ?, ?)`);
+    INSERT INTO discounts (code, description, percent_off, applies_to, valid_until, is_active, first_booking_only)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
   [
-    ['WELCOME10', '10% off your first booking', 10, 'all', addDays(start, 365), 1],
-    ['FLYHIGH15', '15% off any flight', 15, 'flight', addDays(start, 180), 1],
-    ['STAY20', '20% off hotel stays', 20, 'hotel', addDays(start, 90), 1],
-    ['FUNDAY12', '12% off activities and tours', 12, 'activity', addDays(start, 120), 1],
-    ['PACK25', '25% off travel packages', 25, 'package', addDays(start, 60), 1],
-    ['EXPIRED50', 'Old promo (expired, for testing)', 50, 'all', '2025-01-01', 1],
-    ['DISABLED30', 'Turned-off promo (for testing)', 30, 'all', addDays(start, 365), 0],
+    ['WELCOME10', '10% off your first booking', 10, 'all', addDays(start, 365), 1, 1],
+    ['FLYHIGH15', '15% off any flight', 15, 'flight', addDays(start, 180), 1, 0],
+    ['STAY20', '20% off hotel stays', 20, 'hotel', addDays(start, 90), 1, 0],
+    ['FUNDAY12', '12% off activities and tours', 12, 'activity', addDays(start, 120), 1, 0],
+    ['PACK25', '25% off travel packages', 25, 'package', addDays(start, 60), 1, 0],
+    ['EXPIRED50', 'Old promo (expired, for testing)', 50, 'all', '2025-01-01', 1, 0],
+    ['DISABLED30', 'Turned-off promo (for testing)', 30, 'all', addDays(start, 365), 0, 0],
   ].forEach((d) => addDiscount.run(...d));
 
+  // ---------- Sample bookings for the test accounts ----------
+  // They cover every case: past trips (can be reviewed), a trip starting tomorrow
+  // (too late to cancel), a trip far away (free cancel) and one not paid yet.
+  const addBooking = db.prepare(`
+    INSERT INTO bookings (ref, user_id, item_type, item_id, item_name, start_date, end_date, start_time,
+      adults, children, rooms, nights, unit_price, subtotal, discount_code, discount_amount, taxes, total,
+      lead_name, lead_email, lead_phone, status, created_at, paid_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', ?), ?)`);
+  const addPayment = db.prepare(`
+    INSERT INTO payments (booking_id, user_id, kind, amount, card_brand, card_last4, status, message, created_at)
+    VALUES (?, ?, 'payment', ?, 'Visa', '4242', 'succeeded', 'Paid with test card', datetime('now', ?))`);
+  const money = (n) => Math.round(n * 100) / 100;
+
+  function sampleBooking(ref, userId, type, itemId, startOffset, opts) {
+    const table = { flight: 'flights', hotel: 'hotels', activity: 'activities', package: 'packages' }[type];
+    const item = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(itemId);
+    const startDate = addDays(start, startOffset);
+    const nights = opts.nights || 0;
+    const rooms = opts.rooms || 0;
+    const unit = item.price_per_night || item.price;
+    const subtotal = type === 'hotel' ? unit * nights * rooms : unit * (opts.adults + (opts.children || 0));
+    const taxes = money(subtotal * 0.12);
+    const user = db.prepare('SELECT full_name, email, phone_code, mobile FROM users WHERE id = ?').get(userId);
+    const name = type === 'flight' ? `${item.origin} to ${item.destination} (${item.airline} ${item.flight_number})` : item.name;
+    const created = `${Math.min(startOffset, 0) - 10} days`;
+    const result = addBooking.run(ref, userId, type, itemId, name, startDate, addDays(startDate, nights), opts.startTime || null,
+      opts.adults, opts.children || 0, rooms, nights, unit, money(subtotal), null, 0, taxes, money(subtotal + taxes),
+      user.full_name, user.email, `${user.phone_code} ${user.mobile}`, opts.status || 'confirmed', created,
+      opts.status === 'pending' ? null : startDate);
+    if (opts.status !== 'pending') addPayment.run(Number(result.lastInsertRowid), userId, money(subtotal + taxes), created);
+    return Number(result.lastInsertRowid);
+  }
+
+  const flightIn20Days = db.prepare("SELECT * FROM flights WHERE origin = 'Manila' AND destination = 'Tokyo' AND substr(depart_time, 1, 10) = ? AND seats_left > 4 LIMIT 1").get(addDays(start, 20));
+  sampleBooking('MV-PAST01', 1, 'hotel', 1, -30, { adults: 2, rooms: 1, nights: 3 });           // past stay: can review Harbor View Hotel
+  sampleBooking('MV-PAST02', 1, 'activity', 9, -25, { adults: 2 });                              // past tour: can review Tokyo Food Street Tour
+  sampleBooking('MV-SOON01', 1, 'hotel', 4, 1, { adults: 2, rooms: 1, nights: 2 });              // starts tomorrow: too late to cancel
+  const flightBookingId = sampleBooking('MV-FAR001', 1, 'flight', flightIn20Days.id, 20, { adults: 1, startTime: flightIn20Days.depart_time }); // free cancel
+  sampleBooking('MV-UNPAID', 1, 'package', 1, 40, { adults: 2, nights: 3, status: 'pending' });  // not paid yet
+  db.prepare('INSERT INTO booking_travellers (booking_id, full_name, birth_date, passport) VALUES (?, ?, ?, ?)')
+    .run(flightBookingId, 'Test User', '1995-04-12', 'P1234567A');
+
+  // ---------- Sample reviews ----------
+  const addReview = db.prepare('INSERT INTO reviews (user_id, item_type, item_id, rating, title, comment, created_at) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\', ?))');
+  addReview.run(2, 'hotel', 1, 5, 'Great view of the port', 'Clean room, friendly staff and a great breakfast. Would stay again.', '-12 days');
+  addReview.run(2, 'hotel', 4, 4, 'Right on the beach', 'Perfect location. The pool gets busy in the afternoon.', '-40 days');
+  addReview.run(2, 'activity', 6, 5, 'Best day of the trip', 'The lagoons were amazing and lunch on the boat was delicious.', '-20 days');
+  addReview.run(2, 'package', 1, 4, 'Easy and good value', 'Everything was arranged for us. The island hopping was the highlight.', '-60 days');
+
+  // ---------- Sample contact message ----------
+  db.prepare(`INSERT INTO contact_messages (ticket, user_id, name, email, subject, booking_ref, message)
+              VALUES ('T-100001', 1, 'Test User', 'test@example.com', 'Booking question', 'MV-FAR001', 'Can I add a checked bag to my flight?')`).run();
+
   const counts = {};
-  for (const table of ['users', 'destinations', 'flights', 'hotels', 'activities', 'packages', 'discounts']) {
+  for (const table of ['users', 'destinations', 'flights', 'hotels', 'activities', 'packages', 'discounts', 'bookings', 'reviews']) {
     counts[table] = db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get().count;
   }
   return counts;
@@ -201,5 +262,8 @@ if (require.main === module) {
   const counts = run();
   console.log('Sample data added:');
   Object.entries(counts).forEach(([table, count]) => console.log(`  ${table.padEnd(13)} ${count}`));
-  console.log('\nTest login:  test@example.com  /  Password123');
+  console.log('\nTest logins (password for all: Password123):');
+  console.log('  test@example.com     normal user, has sample bookings');
+  console.log('  admin@example.com    admin');
+  console.log('  support@example.com  support');
 }

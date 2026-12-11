@@ -1,0 +1,91 @@
+<%- include('partials/header', { bodyClass: 'no-nav-search' }) %>
+<% const pax = form.adults + form.children; %>
+<a href="/<%= type %>/<%= item.id %>" class="back-link" data-testid="back-to-item">← Back to details</a>
+<h1 id="page-title" data-testid="page-title">Checkout</h1>
+<ol class="steps" data-testid="checkout-steps"><li class="active">1. Your details</li><li>2. Payment</li><li>3. Confirmation</li></ol>
+
+<%- include('partials/errors') %>
+
+<form method="post" action="/checkout/<%= type %>/<%= item.id %>" id="checkout-form" data-testid="checkout-form" class="checkout-layout" novalidate>
+  <div class="checkout-main">
+    <section class="panel-box" data-testid="trip-details">
+      <h2>Your trip</h2>
+      <p class="trip-name" data-testid="checkout-item-name"><strong><%= itemName %></strong></p>
+      <% if (type === 'flight') { %>
+        <p class="muted">Departs <%= item.depart_time %> · arrives <%= item.arrive_time %> · <%= item.stops ? item.stops + ' stop' : 'Direct' %></p>
+      <% } %>
+      <div class="form-grid">
+        <% if (type === 'hotel') { %>
+          <div class="field"><label for="checkout-start">Check-in</label><input type="date" id="checkout-start" name="start" data-testid="checkout-start" value="<%= form.start %>" min="<%= today %>" required></div>
+          <div class="field"><label for="checkout-end">Check-out</label><input type="date" id="checkout-end" name="end" data-testid="checkout-end" value="<%= form.end %>" min="<%= today %>" required></div>
+          <div class="field"><label for="checkout-rooms">Rooms</label><input type="number" id="checkout-rooms" name="rooms" data-testid="checkout-rooms" min="1" max="<%= maxRooms %>" value="<%= form.rooms %>" required></div>
+        <% } else if (type === 'activity') { %>
+          <div class="field"><label for="checkout-start">Activity date</label><input type="date" id="checkout-start" name="start" data-testid="checkout-start" value="<%= form.start %>" min="<%= today %>" required></div>
+        <% } else if (type === 'package') { %>
+          <div class="field"><label for="checkout-start">Start date</label><input type="date" id="checkout-start" name="start" data-testid="checkout-start" value="<%= form.start %>" min="<%= today %>" required></div>
+          <div class="field"><label>Nights</label><p class="static-value" data-testid="checkout-nights"><%= item.nights %></p></div>
+        <% } %>
+        <div class="field"><label for="checkout-adults">Adults</label><input type="number" id="checkout-adults" name="adults" data-testid="checkout-adults" min="1" max="9" value="<%= form.adults %>" required></div>
+        <div class="field"><label for="checkout-children">Children<% if (type === 'flight') { %> (2–11)<% } %></label><input type="number" id="checkout-children" name="children" data-testid="checkout-children" min="0" max="9" value="<%= form.children %>"></div>
+      </div>
+      <button type="submit" name="action" value="update" class="btn btn-outline btn-small" id="checkout-update" data-testid="checkout-update">Update trip and price</button>
+      <% if (type === 'hotel') { %><p class="hint">Up to 4 guests per room.</p><% } %>
+    </section>
+
+    <% if (type === 'flight') { %>
+      <section class="panel-box" data-testid="traveller-details">
+        <h2>Travellers</h2>
+        <p class="hint">Enter names exactly as they appear on each passport. Change the number of adults or children above, then press "Update trip and price" to add or remove travellers.</p>
+        <% form.travellers.forEach(function (t, i) { %>
+          <fieldset class="traveller" data-testid="traveller-<%= i %>">
+            <legend>Traveller <%= i + 1 %> · <%= i < form.adults ? 'Adult' : 'Child' %></legend>
+            <div class="form-grid">
+              <div class="field"><label for="traveller-name-<%= i %>">Full name</label><input type="text" id="traveller-name-<%= i %>" name="traveller_name_<%= i %>" data-testid="traveller-name-<%= i %>" value="<%= t.full_name %>" maxlength="100" required></div>
+              <div class="field"><label for="traveller-birth-<%= i %>">Date of birth</label><input type="date" id="traveller-birth-<%= i %>" name="traveller_birth_<%= i %>" data-testid="traveller-birth-<%= i %>" value="<%= t.birth_date %>" max="<%= today %>" required></div>
+              <div class="field"><label for="traveller-passport-<%= i %>">Passport number</label><input type="text" id="traveller-passport-<%= i %>" name="traveller_passport_<%= i %>" data-testid="traveller-passport-<%= i %>" value="<%= t.passport %>" maxlength="9" required></div>
+            </div>
+          </fieldset>
+        <% }); %>
+      </section>
+    <% } %>
+
+    <section class="panel-box" data-testid="contact-details">
+      <h2>Contact details</h2>
+      <p class="hint">We'll send the booking confirmation here.</p>
+      <div class="form-grid">
+        <div class="field"><label for="lead-name">Full name</label><input type="text" id="lead-name" name="lead_name" data-testid="lead-name" value="<%= form.lead_name %>" maxlength="100" required></div>
+        <div class="field"><label for="lead-email">Email</label><input type="email" id="lead-email" name="lead_email" data-testid="lead-email" value="<%= form.lead_email %>" required></div>
+        <div class="field"><label for="lead-phone">Phone</label><input type="tel" id="lead-phone" name="lead_phone" data-testid="lead-phone" value="<%= form.lead_phone %>" required></div>
+      </div>
+      <div class="field">
+        <label for="special-requests">Special requests (optional)</label>
+        <textarea id="special-requests" name="special_requests" data-testid="special-requests" maxlength="500" rows="3" placeholder="For example: a quiet room, a vegetarian meal"><%= form.special_requests %></textarea>
+      </div>
+    </section>
+  </div>
+
+  <aside class="checkout-side">
+    <section class="panel-box price-summary" data-testid="price-summary">
+      <h2>Price details</h2>
+      <div class="promo-row">
+        <label for="promo-code" class="sr-only">Promo code</label>
+        <input type="text" id="promo-code" name="promo_code" data-testid="promo-code" value="<%= form.promo_code %>" placeholder="Promo code" maxlength="20">
+        <button type="submit" name="action" value="update" class="btn btn-outline btn-small" id="promo-apply" data-testid="promo-apply">Apply</button>
+      </div>
+      <% if (q.promo.discount) { %><p class="promo-ok" data-testid="promo-applied">✓ <%= q.promo.discount.code %> applied: <%= q.promo.discount.percent_off %>% off</p><% } %>
+      <dl class="price-lines">
+        <dt data-testid="price-unit-label">
+          <% if (type === 'hotel') { %><%= money(q.unitPrice) %> × <%= q.nights || 0 %> night<%= q.nights === 1 ? '' : 's' %> × <%= form.rooms %> room<%= form.rooms === 1 ? '' : 's' %>
+          <% } else { %><%= money(q.unitPrice) %> × <%= pax %> traveller<%= pax === 1 ? '' : 's' %><% } %>
+        </dt>
+        <dd data-testid="price-subtotal"><%= money(q.subtotal) %></dd>
+        <% if (q.discountAmount) { %><dt>Discount</dt><dd class="discount" data-testid="price-discount">−<%= money(q.discountAmount) %></dd><% } %>
+        <dt>Taxes and fees (<%= taxPercent %>%)</dt><dd data-testid="price-taxes"><%= money(q.taxes) %></dd>
+        <dt class="total-label">Total</dt><dd class="total-value" data-testid="price-total"><%= money(q.total) %></dd>
+      </dl>
+      <% if (currency !== 'PHP') { %><p class="hint">You'll be charged in PHP: ₱<%= q.total.toLocaleString('en-US', { minimumFractionDigits: 2 }) %>.</p><% } %>
+      <button type="submit" name="action" value="pay" class="btn btn-primary btn-block" id="checkout-submit" data-testid="checkout-submit">Continue to payment</button>
+    </section>
+  </aside>
+</form>
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <h1 id="page-title" data-testid="page-title">Bookings</h1>
+    <form method="get" action="/admin/bookings" class="admin-search" data-testid="admin-bookings-search">
+      <input type="search" name="q" value="<%= q %>" placeholder="Booking number, email or item" data-testid="admin-search-input">
+      <select name="status" data-testid="admin-status-filter">
+        <option value="">All statuses</option>
+        <% ['pending', 'confirmed', 'cancelled'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option><% }); %>
+      </select>
+      <button type="submit" class="btn btn-small btn-primary" data-testid="admin-search-submit">Search</button>
+    </form>
+    <%- include('_bookings-table', { bookings: bookings }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,26 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <h1 id="page-title" data-testid="page-title">Contact messages</h1>
+    <div class="type-tabs">
+      <a href="/admin/messages" class="type-tab<%= status === 'open' ? ' active' : '' %>" data-testid="messages-tab-open">Open</a>
+      <a href="/admin/messages?status=closed" class="type-tab<%= status === 'closed' ? ' active' : '' %>" data-testid="messages-tab-closed">Closed</a>
+    </div>
+    <% if (!messages.length) { %><p class="muted" data-testid="messages-empty">No <%= status %> messages.</p><% } %>
+    <div class="message-list">
+      <% messages.forEach(function (m) { %>
+        <article class="panel-box message" data-testid="message-<%= m.ticket %>">
+          <div class="row-between"><strong><%= m.subject %></strong><span class="muted small"><%= m.ticket %> · <%= m.created_at.slice(0, 16) %></span></div>
+          <p class="muted small">From <%= m.name %> (<%= m.email %>)<% if (m.booking_ref) { %> · Booking <%= m.booking_ref %><% } %></p>
+          <p class="message-text"><%= m.message %></p>
+          <form method="post" action="/admin/messages/<%= m.id %>/status">
+            <input type="hidden" name="status" value="<%= status === 'open' ? 'closed' : 'open' %>">
+            <button type="submit" class="btn btn-small" data-testid="message-toggle-<%= m.ticket %>"><%= status === 'open' ? 'Mark as closed' : 'Reopen' %></button>
+          </form>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

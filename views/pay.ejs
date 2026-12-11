@@ -1,0 +1,46 @@
+<%- include('partials/header', { bodyClass: 'no-nav-search' }) %>
+<h1 id="page-title" data-testid="page-title">Payment</h1>
+<ol class="steps"><li class="done">1. Your details</li><li class="active">2. Payment</li><li>3. Confirmation</li></ol>
+<%- include('partials/errors') %>
+<div class="checkout-layout">
+  <div class="checkout-main">
+    <section class="panel-box">
+      <h2>Card details</h2>
+      <div class="test-box" data-testid="test-cards-box">
+        <span class="test-tag">TEST MODE</span>
+        <p>No real money is taken. Use one of these test cards, with any future expiry date and any 3-digit CVC:</p>
+        <table class="mini-table" data-testid="test-cards">
+          <tr><td><code>4242 4242 4242 4242</code></td><td>Payment works</td></tr>
+          <tr><td><code>5555 5555 5555 4444</code></td><td>Payment works (Mastercard)</td></tr>
+          <tr><td><code>4000 0000 0000 0002</code></td><td>Card declined</td></tr>
+          <tr><td><code>4000 0000 0000 9995</code></td><td>Not enough funds</td></tr>
+        </table>
+      </div>
+      <form method="post" action="/pay/<%= booking.ref %>" id="pay-form" data-testid="pay-form" class="stack" autocomplete="off">
+        <div class="field"><label for="card-name">Name on card</label><input type="text" id="card-name" name="card_name" data-testid="card-name" value="<%= form.card_name || '' %>" maxlength="100" required></div>
+        <div class="field"><label for="card-number">Card number</label><input type="text" id="card-number" name="card_number" data-testid="card-number" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="23" required></div>
+        <div class="form-grid">
+          <div class="field"><label for="card-expiry">Expiry (MM/YY)</label><input type="text" id="card-expiry" name="card_expiry" data-testid="card-expiry" placeholder="MM/YY" maxlength="5" required></div>
+          <div class="field"><label for="card-cvc">CVC</label><input type="text" id="card-cvc" name="card_cvc" data-testid="card-cvc" inputmode="numeric" placeholder="123" maxlength="4" required></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="pay-submit" data-testid="pay-submit">Pay <%= money(booking.total) %></button>
+      </form>
+    </section>
+  </div>
+  <aside class="checkout-side">
+    <section class="panel-box" data-testid="pay-summary">
+      <h2>Booking summary</h2>
+      <p><strong data-testid="pay-item-name"><%= booking.item_name %></strong></p>
+      <p class="muted small">Booking number <span data-testid="pay-ref"><%= booking.ref %></span></p>
+      <p class="muted small"><%= booking.start_date %><% if (booking.end_date !== booking.start_date) { %> to <%= booking.end_date %><% } %> · <%= booking.adults %> adult<%= booking.adults === 1 ? '' : 's' %><% if (booking.children) { %>, <%= booking.children %> child<%= booking.children === 1 ? '' : 'ren' %><% } %></p>
+      <dl class="price-lines">
+        <dt>Subtotal</dt><dd><%= money(booking.subtotal) %></dd>
+        <% if (booking.discount_amount) { %><dt>Discount (<%= booking.discount_code %>)</dt><dd class="discount">−<%= money(booking.discount_amount) %></dd><% } %>
+        <dt>Taxes and fees</dt><dd><%= money(booking.taxes) %></dd>
+        <dt class="total-label">Total</dt><dd class="total-value" data-testid="pay-total"><%= money(booking.total) %></dd>
+      </dl>
+      <p class="hint">Not ready? This booking waits under My bookings → Unpaid.</p>
+    </section>
+  </aside>
+</div>
+<%- include('partials/footer') %>

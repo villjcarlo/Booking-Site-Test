@@ -1,0 +1,39 @@
+<%- include('../partials/header', { bodyClass: 'no-nav-search' }) %>
+<div class="admin-layout">
+  <%- include('_nav') %>
+  <div class="admin-main">
+    <div class="row-between"><h1 id="page-title" data-testid="page-title"><%= r.label %></h1><a href="/admin/<%= key %>/new" class="btn btn-primary" data-testid="admin-add">Add <%= r.single %></a></div>
+    <form method="get" action="/admin/<%= key %>" class="admin-search">
+      <input type="search" name="q" value="<%= q %>" placeholder="Search" data-testid="admin-search-input">
+      <button type="submit" class="btn btn-small btn-primary" data-testid="admin-search-submit">Search</button>
+    </form>
+    <p class="muted small" data-testid="admin-count"><%= total.toLocaleString() %> found</p>
+    <table class="data-table" data-testid="admin-table">
+      <thead><tr><th>ID</th><% r.columns.forEach(function (c) { %><th><%= (r.fields.find(function (f) { return f.name === c; }) || { label: c }).label %></th><% }); %><th></th></tr></thead>
+      <tbody>
+        <% rows.forEach(function (row) { %>
+          <tr data-testid="admin-row-<%= row.id %>">
+            <td><%= row.id %></td>
+            <% r.columns.forEach(function (c) { const f = r.fields.find(function (x) { return x.name === c; }) || {}; %>
+              <td><%= f.type === 'checkbox' ? (row[c] ? 'Yes' : 'No') : (row[c] === null ? '-' : row[c]) %></td>
+            <% }); %>
+            <td class="actions">
+              <a href="/admin/<%= key %>/<%= row.id %>/edit" class="btn btn-small" data-testid="admin-edit-<%= row.id %>">Edit</a>
+              <form method="post" action="/admin/<%= key %>/<%= row.id %>/delete" class="confirm-form inline-form" data-confirm="Delete this <%= r.single %>? This cannot be undone.">
+                <button type="submit" class="btn btn-small btn-danger" data-testid="admin-delete-<%= row.id %>">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+    <% if (pages > 1) { const link = function (n) { return '/admin/' + key + '?page=' + n + (q ? '&q=' + encodeURIComponent(q) : ''); }; %>
+      <nav class="pagination" data-testid="pagination">
+        <% if (page > 1) { %><a href="<%= link(page - 1) %>" data-testid="page-prev">← Previous</a><% } %>
+        <span class="current" data-testid="page-current">Page <%= page %> of <%= pages %></span>
+        <% if (page < pages) { %><a href="<%= link(page + 1) %>" data-testid="page-next">Next →</a><% } %>
+      </nav>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

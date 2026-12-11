@@ -1,0 +1,83 @@
+<%- include('partials/header') %>
+<a href="/bookings" class="back-link" data-testid="back-to-bookings">← My bookings</a>
+<% if (justPaid) { %>
+  <ol class="steps"><li class="done">1. Your details</li><li class="done">2. Payment</li><li class="active">3. Confirmation</li></ol>
+  <div class="alert alert-success" data-testid="payment-success">Payment received. Your booking is confirmed!</div>
+  <div class="test-box" data-testid="test-email-box">
+    <span class="test-tag">TEST MODE</span>
+    <p>No real email is sent. This is the confirmation email <strong><%= booking.lead_email %></strong> would get:</p>
+    <div class="email-preview" data-testid="test-email">
+      <p><strong>Subject:</strong> Your Movel booking <%= booking.ref %> is confirmed</p>
+      <p>Hi <%= booking.lead_name %>, thanks for booking with Movel! Your booking for <strong><%= booking.item_name %></strong> on <%= booking.start_date %> is confirmed. Total paid: <%= money(booking.total) %>.</p>
+    </div>
+  </div>
+<% } %>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel-box" data-testid="booking-detail">
+      <p class="muted small">Booking number</p>
+      <h1 id="page-title" class="booking-ref" data-testid="page-title"><%= booking.ref %></h1>
+      <%- include('partials/status-badge', { status: booking.status, ref: booking.ref }) %>
+      <h2><%= booking.item_name %></h2>
+      <dl class="details-list">
+        <dt>Type</dt><dd><%= booking.item_type[0].toUpperCase() + booking.item_type.slice(1) %></dd>
+        <% if (booking.start_time) { %><dt>Departs</dt><dd data-testid="detail-dates"><%= booking.start_time %></dd>
+        <% } else { %><dt>Dates</dt><dd data-testid="detail-dates"><%= booking.start_date %><% if (booking.end_date !== booking.start_date) { %> to <%= booking.end_date %> (<%= booking.nights %> night<%= booking.nights === 1 ? '' : 's' %>)<% } %></dd><% } %>
+        <dt>Travellers</dt><dd><%= booking.adults %> adult<%= booking.adults === 1 ? '' : 's' %><% if (booking.children) { %>, <%= booking.children %> child<%= booking.children === 1 ? '' : 'ren' %><% } %></dd>
+        <% if (booking.rooms) { %><dt>Rooms</dt><dd><%= booking.rooms %></dd><% } %>
+        <dt>Contact</dt><dd><%= booking.lead_name %> · <%= booking.lead_email %> · <%= booking.lead_phone %></dd>
+        <% if (booking.special_requests) { %><dt>Special requests</dt><dd><%= booking.special_requests %></dd><% } %>
+        <dt>Booked on</dt><dd><%= booking.created_at.slice(0, 10) %></dd>
+      </dl>
+      <% if (travellers.length) { %>
+        <h3>Travellers</h3>
+        <table class="data-table" data-testid="booking-travellers">
+          <thead><tr><th>Name</th><th>Date of birth</th><th>Passport</th></tr></thead>
+          <tbody><% travellers.forEach(function (t) { %><tr><td><%= t.full_name %></td><td><%= t.birth_date %></td><td><%= '•'.repeat(Math.max(0, t.passport.length - 3)) + t.passport.slice(-3) %></td></tr><% }); %></tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <section class="panel-box" data-testid="booking-payments">
+      <h2>Payments</h2>
+      <% if (!payments.length) { %><p class="muted">No payments yet.</p><% } else { %>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>What</th><th>Card</th><th>Status</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+            <% payments.forEach(function (p) { %>
+              <tr><td><%= p.created_at.slice(0, 16) %></td><td><%= p.kind === 'refund' ? 'Refund' : 'Payment' %></td><td><%= p.card_brand ? p.card_brand + ' •••• ' + p.card_last4 : '-' %></td><td><%= p.status %><% if (p.status === 'declined') { %>: <%= p.message %><% } %></td><td class="num"><%= p.kind === 'refund' ? '−' : '' %><%= money(p.amount) %></td></tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="book-box" data-testid="booking-side">
+    <dl class="price-lines">
+      <dt>Subtotal</dt><dd><%= money(booking.subtotal) %></dd>
+      <% if (booking.discount_amount) { %><dt>Discount (<%= booking.discount_code %>)</dt><dd class="discount">−<%= money(booking.discount_amount) %></dd><% } %>
+      <dt>Taxes and fees</dt><dd><%= money(booking.taxes) %></dd>
+      <dt class="total-label">Total</dt><dd class="total-value" data-testid="booking-detail-total"><%= money(booking.total) %></dd>
+      <% if (booking.refund_amount) { %><dt>Refunded</dt><dd data-testid="booking-refund"><%= money(booking.refund_amount) %></dd><% } %>
+    </dl>
+    <% if (booking.status === 'pending') { %>
+      <a href="/pay/<%= booking.ref %>" class="btn btn-primary btn-block" data-testid="detail-pay">Pay now</a>
+    <% } %>
+    <% if (booking.status !== 'cancelled') { %>
+      <h3>Cancel booking</h3>
+      <p class="small" data-testid="cancel-rule"><%= rules.reason %></p>
+      <p class="hint">Free cancellation up to <%= freeCancelHours %> hours before the trip starts.</p>
+      <% if (rules.allowed) { %>
+        <form method="post" action="/bookings/<%= booking.ref %>/cancel" class="confirm-form" data-confirm="Cancel booking <%= booking.ref %>? This cannot be undone.">
+          <button type="submit" class="btn btn-danger btn-block" id="cancel-booking" data-testid="cancel-booking">Cancel booking</button>
+        </form>
+      <% } else { %>
+        <button type="button" class="btn btn-block" disabled data-testid="cancel-booking">Cancel booking</button>
+      <% } %>
+    <% } %>
+    <a href="/contact?booking=<%= booking.ref %>" class="small center" data-testid="booking-help">Need help with this booking?</a>
+  </aside>
+</div>
+<%- include('partials/footer') %>

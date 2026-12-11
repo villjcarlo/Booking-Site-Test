@@ -1,0 +1,15 @@
+<% if (!bookings.length) { %><p class="muted" data-testid="admin-bookings-empty">No bookings found.</p><% } else { %>
+<table class="data-table" data-testid="admin-bookings-table">
+  <thead><tr><th>Booking</th><th>Customer</th><th>Item</th><th>Dates</th><th>Status</th><th class="num">Total</th></tr></thead>
+  <tbody>
+    <% bookings.forEach(function (b) { %>
+      <tr data-testid="admin-booking-<%= b.ref %>">
+        <td><%= b.ref %></td><td><%= b.email %></td><td><%= b.item_name %></td>
+        <td><%= b.start_date %><% if (b.end_date !== b.start_date) { %> to <%= b.end_date %><% } %></td>
+        <td><%- include('../partials/status-badge', { status: b.status, ref: b.ref }) %></td>
+        <td class="num"><%= money(b.total) %></td>
+      </tr>
+    <% }); %>
+  </tbody>
+</table>
+<% } %>
